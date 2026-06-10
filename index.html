@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      BMO – Personal Banking, Credit Cards, Mortgages &amp; Investing
+    </title>
+    <meta
+      name="description"
+      content="BMO offers personal banking, credit cards, mortgages, loans, investing, and insurance solutions."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- HEADER -->
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <!-- BMO Logo -->
+        <a href="#" class="header-logo" aria-label="BMO Home">
+          <img
+            src="https://c.animaapp.com/mpcpo4m9UEohIQ/img/bmo-blue-on-transparent-en_3.svg"
+            alt="BMO"
+            width="120"
+            height="36"
+            style="height:36px;width:auto;display:block;"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+          /><span
+            style="display:none;color:#0054a6;font-size:1.5rem;font-weight:700;letter-spacing:-0.02em;"
+            >BMO</span
+          >
+        </a>
+
+        <div class="header-actions">
+          <!-- Sign In -->
+          <button
+            class="btn-signin"
+            id="signinToggle"
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            SIGN IN
+          </button>
+          <div class="signin-dropdown" id="signinMenu" aria-hidden="true">
+            <a href="login.html" class="signin-option">Online Banking</a>
+            <a
+              href="https://www.bmoinvestorline.com/InvestorLine/faces/common/login.xhtml"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="signin-option"
+              >BMO InvestorLine</a
+            >
+            <a
+              href="https://www.bmonesbittburns.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="signin-option"
+              >BMO Nesbitt Burns</a
+            >
+            <a
+              href="https://smartfolio.bmo.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="signin-option"
+              >BMO SmartFolio</a
+            >
+            <a
+              href="https://www.bmoprivatebank.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="signin-option"
+              >BMO Private Banking</a
+            >
+            <a
+              href="https://www.bmo.com/en-us/main/personal/credit-cards/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="signin-option"
+              >BMO Credit Card</a
+            >
+            <a
+              href="https://www1.bmo.com/onlinebanking/cgi-bin/netbanx.cgi"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="signin-option"
+              >Online Banking for Business</a
+            >
+          </div>
+
+          <!-- Hamburger -->
+          <button
+            class="mobile-menu-btn"
+            id="menuToggle"
+            aria-expanded="false"
+            aria-controls="mobileMenu"
+            aria-label="Toggle menu"
+          >
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile menu -->
+      <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+        <nav class="mobile-nav" aria-label="Mobile navigation">
+          <details class="mobile-nav__group">
+            <summary class="mobile-nav__header">Bank Accounts</summary>
+            <div class="mobile-nav__links">
+              <a href="#" class="mobile-nav__link">Chequing Accounts</a>
+              <a href="#" class="mobile-nav__link">Savings Accounts</a>
+              <a href="#" class="mobile-nav__link">Students</a>
+              <a href="#" class="mobile-nav__link">Newcomers to Canada</a>
+            </div>
+          </details>
+          <details class="mobile-nav__group">
+            <summary class="mobile-nav__header">Credit Cards</summary>
+            <div class="mobile-nav__links">
+              <a href="#" class="mobile-nav__link">Cash Back Cards</a>
+              <a href="#" class="mobile-nav__link">Travel Cards</a>
+              <a href="#" class="mobile-nav__link">No Fee Cards</a>
+              <a href="#" class="mobile-nav__link">All Credit Cards</a>
+            </div>
+          </details>
+          <details class="mobile-nav__group">
+            <summary class="mobile-nav__header">Mortgages</summary>
+            <div class="mobile-nav__links">
+              <a href="#" class="mobile-nav__link">Mortgage Rates</a>
+              <a href="#" class="mobile-nav__link">Get Pre-Approved</a>
+              <a href="#" class="mobile-nav__link">Mortgage Calculators</a>
+            </div>
+          </details>
+          <details class="mobile-nav__group">
+            <summary class="mobile-nav__header">Loans</summary>
+            <div class="mobile-nav__links">
+              <a href="#" class="mobile-nav__link">Personal Loan</a>
+              <a href="#" class="mobile-nav__link">Lines of Credit</a>
+              <a href="#" class="mobile-nav__link">Debt Consolidation</a>
+            </div>
+          </details>
+          <details class="mobile-nav__group">
+            <summary class="mobile-nav__header">Investing</summary>
+            <div class="mobile-nav__links">
+              <a href="#" class="mobile-nav__link">TFSA</a>
+              <a href="#" class="mobile-nav__link">RRSP</a>
+              <a href="#" class="mobile-nav__link">InvestorLine</a>
+              <a href="#" class="mobile-nav__link">BMO SmartFolio</a>
+            </div>
+          </details>
+          <details class="mobile-nav__group">
+            <summary class="mobile-nav__header">Insurance</summary>
+            <div class="mobile-nav__links">
+              <a href="#" class="mobile-nav__link">Travel Insurance</a>
+              <a href="#" class="mobile-nav__link">Mortgage Protection</a>
+              <a href="#" class="mobile-nav__link"
+                >Credit Card Balance Protection</a
+              >
+            </div>
+          </details>
+        </nav>
+      </div>
+    </header>
+
+    <!-- FDIC BAR -->
+    <div class="fdic-bar">
+      <div class="fdic-bar__inner">
+        <span class="fdic-bar__logo">FDIC</span>
+        <span class="fdic-bar__text"
+          >FDIC-Insured &ndash; Backed by the full faith and credit of the U.S.
+          Government</span
+        >
+      </div>
+    </div>
+
+    <main id="main-content">
+      <!-- ══════════════════════════════════════
+           HERO — APR OFFER (matches screenshot)
+      ══════════════════════════════════════ -->
+      <section class="hero" id="hero" aria-label="Featured promotion">
+        <div class="hero__slide hero__slide--active hero__slide--light">
+          <div class="hero__light-inner">
+            <div class="hero__img-wrap">
+              <img
+                src="https://c.animaapp.com/mpcpo4m9UEohIQ/img/generated-image-1779213897806.png"
+                alt="Couple with groceries"
+                class="hero__img hero__img--cropped"
+              />
+            </div>
+            <div class="hero__light-body">
+              <h1 class="hero__title--dark">
+                Enjoy low intro APR on purchases
+              </h1>
+              <p class="hero__desc--dark">
+                When you apply for the BMO Cash Back Credit Card by June 30,
+                2026.<sup>*</sup>
+              </p>
+              <p class="hero__conditions">*Conditions apply.</p>
+              <div class="hero__light-actions">
+                <a href="#" class="btn-apply-pill">APPLY NOW</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           WHAT CAN WE HELP YOU FIND TODAY?
+      ══════════════════════════════════════ -->
+      <section class="find-today" id="find-today">
+        <div class="find-today__inner">
+          <p class="find-today__eyebrow">BMO PERSONAL BANKING</p>
+          <h2 class="find-today__title">What can we help you find today?</h2>
+
+          <!-- Tabs -->
+          <div class="find-today__tabs" role="tablist">
+            <button
+              class="find-today__tab find-today__tab--active"
+              role="tab"
+              aria-selected="true"
+              data-tab="featured"
+            >
+              Featured
+            </button>
+            <button
+              class="find-today__tab"
+              role="tab"
+              aria-selected="false"
+              data-tab="checking"
+            >
+              Checking &amp; Savings
+            </button>
+            <button
+              class="find-today__tab"
+              role="tab"
+              aria-selected="false"
+              data-tab="creditcards"
+            >
+              Credit Cards
+            </button>
+            <button
+              class="find-today__tab"
+              role="tab"
+              aria-selected="false"
+              data-tab="mortgages"
+            >
+              Mortgages
+            </button>
+          </div>
+
+          <!-- FEATURED PANEL -->
+          <div class="find-today__panel" id="panel-featured">
+            <!-- Special Offers Card (photo + body) -->
+            <div class="find-today__feature-card">
+              <div class="find-today__feature-img-wrap">
+                <img
+                  src="https://images.unsplash.com/photo-1529111290557-82f6d5c6cf85?w=800&q=80"
+                  alt="Happy person"
+                  class="find-today__feature-img"
+                />
+              </div>
+              <div class="find-today__feature-body">
+                <h3 class="find-today__feature-title">Special Offers</h3>
+                <p class="find-today__feature-desc">
+                  From everyday banking to credit cards, find ways to save money
+                  and make real financial progress.
+                </p>
+                <a href="#offers" class="find-today__feature-cta"
+                  >EXPLORE OFFERS &rsaquo;</a
+                >
+              </div>
+            </div>
+
+            <!-- Blue promo cards -->
+            <div class="promo-cards">
+              <!-- Real Financial Progress Hub -->
+              <div class="promo-card promo-card--blue">
+                <div class="promo-card__icon">
+                  <!-- Clipboard + pencil icon -->
+                  <svg
+                    width="52"
+                    height="52"
+                    viewBox="0 0 52 52"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="12"
+                      y="8"
+                      width="22"
+                      height="30"
+                      rx="2"
+                      stroke="white"
+                      stroke-width="2.5"
+                      fill="none"
+                    />
+                    <rect
+                      x="18"
+                      y="5"
+                      width="10"
+                      height="6"
+                      rx="1"
+                      stroke="white"
+                      stroke-width="2"
+                      fill="none"
+                    />
+                    <line
+                      x1="17"
+                      y1="18"
+                      x2="28"
+                      y2="18"
+                      stroke="white"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                    <line
+                      x1="17"
+                      y1="24"
+                      x2="28"
+                      y2="24"
+                      stroke="white"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                    <line
+                      x1="17"
+                      y1="30"
+                      x2="23"
+                      y2="30"
+                      stroke="white"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M32 30 L38 24 L42 28 L36 34 L32 34 Z"
+                      stroke="white"
+                      stroke-width="2"
+                      fill="none"
+                      stroke-linejoin="round"
+                    />
+                    <line
+                      x1="36"
+                      y1="24"
+                      x2="40"
+                      y2="28"
+                      stroke="white"
+                      stroke-width="1.5"
+                    />
+                  </svg>
+                </div>
+                <h3 class="promo-card__title">Real Financial Progress Hub</h3>
+                <p class="promo-card__desc">
+                  Access our financial resource hub to help you manage your
+                  money and plan for your future.
+                </p>
+                <a href="#learn" class="promo-card__cta"
+                  >GET STARTED &rsaquo;</a
+                >
+              </div>
+
+              <!-- Explore checking accounts -->
+              <div class="promo-card promo-card--navy">
+                <div class="promo-card__icon">
+                  <!-- Wallet icon -->
+                  <svg
+                    width="52"
+                    height="52"
+                    viewBox="0 0 52 52"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="8"
+                      y="18"
+                      width="34"
+                      height="22"
+                      rx="3"
+                      stroke="white"
+                      stroke-width="2.5"
+                      fill="none"
+                    />
+                    <path d="M8 26 L42 26" stroke="white" stroke-width="2.5" />
+                    <path
+                      d="M12 18 L15 12 L37 12 L40 18"
+                      stroke="white"
+                      stroke-width="2.5"
+                      fill="none"
+                      stroke-linejoin="round"
+                    />
+                    <rect
+                      x="30"
+                      y="29"
+                      width="8"
+                      height="6"
+                      rx="2"
+                      fill="white"
+                    />
+                    <!-- cards sticking out of wallet -->
+                    <line
+                      x1="13"
+                      y1="12"
+                      x2="13"
+                      y2="9"
+                      stroke="white"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                    <line
+                      x1="20"
+                      y1="12"
+                      x2="20"
+                      y2="9"
+                      stroke="white"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+                <h3 class="promo-card__title">Explore our checking accounts</h3>
+                <p class="promo-card__desc">
+                  We have a checking account to help you achieve your financial
+                  goals.
+                </p>
+                <a href="#accounts" class="promo-card__cta"
+                  >EXPLORE ACCOUNTS &rsaquo;</a
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- CHECKING & SAVINGS PANEL -->
+          <div
+            class="find-today__panel find-today__panel--hidden"
+            id="panel-checking"
+          >
+            <div class="promo-cards">
+              <div class="promo-card promo-card--navy">
+                <div class="promo-card__icon">
+                  <svg
+                    width="52"
+                    height="52"
+                    viewBox="0 0 52 52"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="8"
+                      y="18"
+                      width="34"
+                      height="22"
+                      rx="3"
+                      stroke="white"
+                      stroke-width="2.5"
+                      fill="none"
+                    />
+                    <path d="M8 26 L42 26" stroke="white" stroke-width="2.5" />
+                    <rect
+                      x="12"
+                      y="30"
+                      width="10"
+                      height="5"
+                      rx="1"
+                      fill="white"
+                    />
+                  </svg>
+                </div>
+                <h3 class="promo-card__title">Checking Accounts</h3>
+                <p class="promo-card__desc">
+                  Unlimited everyday transactions with free e-Transfers and no
+                  hidden fees.
+                </p>
+                <a href="#accounts" class="promo-card__cta"
+                  >EXPLORE CHECKING &rsaquo;</a
+                >
+              </div>
+              <div class="promo-card promo-card--blue">
+                <div class="promo-card__icon">
+                  <svg
+                    width="52"
+                    height="52"
+                    viewBox="0 0 52 52"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="26"
+                      cy="26"
+                      r="16"
+                      stroke="white"
+                      stroke-width="2.5"
+                      fill="none"
+                    />
+                    <path
+                      d="M26 14 L26 26 L34 34"
+                      stroke="white"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+                <h3 class="promo-card__title">Savings Accounts</h3>
+                <p class="promo-card__desc">
+                  Earn a competitive interest rate on every dollar saved with no
+                  monthly fees.
+                </p>
+                <a href="#accounts" class="promo-card__cta"
+                  >EXPLORE SAVINGS &rsaquo;</a
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- CREDIT CARDS PANEL -->
+          <div
+            class="find-today__panel find-today__panel--hidden"
+            id="panel-creditcards"
+          >
+            <div class="find-today__feature-card">
+              <div class="find-today__feature-img-wrap">
+                <img
+                  src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&q=80"
+                  alt="Credit card rewards"
+                  class="find-today__feature-img"
+                />
+              </div>
+              <div class="find-today__feature-body">
+                <h3 class="find-today__feature-title">
+                  BMO Cash Back Credit Card
+                </h3>
+                <p class="find-today__feature-desc">
+                  Earn cash back on every purchase. Low intro APR on purchases
+                  when you apply by June 30, 2026.
+                </p>
+                <a href="#cards" class="find-today__feature-cta"
+                  >EXPLORE CARDS &rsaquo;</a
+                >
+              </div>
+            </div>
+            <div class="promo-cards">
+              <div class="promo-card promo-card--blue">
+                <div class="promo-card__icon">
+                  <svg
+                    width="52"
+                    height="52"
+                    viewBox="0 0 52 52"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="6"
+                      y="14"
+                      width="38"
+                      height="24"
+                      rx="3"
+                      stroke="white"
+                      stroke-width="2.5"
+                      fill="none"
+                    />
+                    <rect
+                      x="6"
+                      y="20"
+                      width="38"
+                      height="6"
+                      fill="white"
+                      opacity="0.3"
+                    />
+                    <rect
+                      x="10"
+                      y="30"
+                      width="12"
+                      height="3"
+                      rx="1"
+                      fill="white"
+                    />
+                  </svg>
+                </div>
+                <h3 class="promo-card__title">Cash Back Cards</h3>
+                <p class="promo-card__desc">
+                  Earn cash back on everything you buy. No limits, no expiry.
+                </p>
+                <a href="#cards" class="promo-card__cta">EXPLORE &rsaquo;</a>
+              </div>
+              <div class="promo-card promo-card--navy">
+                <div class="promo-card__icon">
+                  <svg
+                    width="52"
+                    height="52"
+                    viewBox="0 0 52 52"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M26 8 L30 20 L43 20 L33 28 L37 40 L26 33 L15 40 L19 28 L9 20 L22 20 Z"
+                      stroke="white"
+                      stroke-width="2"
+                      fill="none"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+                <h3 class="promo-card__title">Rewards &amp; Travel Cards</h3>
+                <p class="promo-card__desc">
+                  Fly further, earn more. Premium travel perks on every trip.
+                </p>
+                <a href="#cards" class="promo-card__cta">EXPLORE &rsaquo;</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- MORTGAGES PANEL -->
+          <div
+            class="find-today__panel find-today__panel--hidden"
+            id="panel-mortgages"
+          >
+            <div class="find-today__feature-card">
+              <div class="find-today__feature-img-wrap">
+                <img
+                  src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80"
+                  alt="New home"
+                  class="find-today__feature-img"
+                />
+              </div>
+              <div class="find-today__feature-body">
+                <h3 class="find-today__feature-title">
+                  130-Day Rate Guarantee
+                </h3>
+                <p class="find-today__feature-desc">
+                  Get pre-approved and we&#39;ll hold your rate for 130 days
+                  while you find your perfect home.
+                </p>
+                <a href="#mortgages" class="find-today__feature-cta"
+                  >GET PRE-APPROVED &rsaquo;</a
+                >
+              </div>
+            </div>
+            <div class="promo-cards">
+              <div class="promo-card promo-card--blue">
+                <div class="promo-card__icon">
+                  <svg
+                    width="52"
+                    height="52"
+                    viewBox="0 0 52 52"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M10 24 L26 10 L42 24"
+                      stroke="white"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M16 24 L16 40 L36 40 L36 24"
+                      stroke="white"
+                      stroke-width="2.5"
+                      fill="none"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+                <h3 class="promo-card__title">New Mortgage</h3>
+                <p class="promo-card__desc">
+                  Find the right mortgage and get into your home sooner with
+                  competitive rates.
+                </p>
+                <a href="#mortgages" class="promo-card__cta"
+                  >SEE RATES &rsaquo;</a
+                >
+              </div>
+              <div class="promo-card promo-card--navy">
+                <div class="promo-card__icon">
+                  <svg
+                    width="52"
+                    height="52"
+                    viewBox="0 0 52 52"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="26"
+                      cy="22"
+                      r="10"
+                      stroke="white"
+                      stroke-width="2.5"
+                      fill="none"
+                    />
+                    <path
+                      d="M26 18 L26 22 L30 22"
+                      stroke="white"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M10 42 Q10 34 26 34 Q42 34 42 42"
+                      stroke="white"
+                      stroke-width="2.5"
+                      fill="none"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+                <h3 class="promo-card__title">Renew or Refinance</h3>
+                <p class="promo-card__desc">
+                  Review your options before your term ends and make your
+                  mortgage work harder.
+                </p>
+                <a href="#mortgages" class="promo-card__cta"
+                  >LEARN MORE &rsaquo;</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           BANK ACCOUNTS
+      ══════════════════════════════════════ -->
+      <section id="accounts" class="product-section product-section--alt">
+        <div class="product-section__inner">
+          <div class="product-section__header">
+            <div>
+              <h2 class="product-section__title">Bank Accounts</h2>
+              <p class="product-section__desc">
+                Find the right checking or savings account for your everyday
+                needs.
+              </p>
+            </div>
+            <a href="#" class="btn-outline">Explore bank accounts</a>
+          </div>
+          <div class="product-grid">
+            <article class="product-card product-card--featured">
+              <div class="product-card__badge">Most Popular</div>
+              <h3 class="product-card__title">
+                BMO Performance Checking Account
+              </h3>
+              <p class="product-card__desc">
+                Unlimited transactions, free e-Transfers, and up to 4 free
+                withdrawals at non-BMO ATMs each month.
+              </p>
+              <ul class="product-card__features">
+                <li>Unlimited everyday transactions</li>
+                <li>Free e-Transfer</li>
+                <li>Monthly fee waived with minimum balance</li>
+              </ul>
+              <a href="#" class="btn-card-primary">Open account</a>
+              <a href="#" class="btn-card-link">Learn more</a>
+            </article>
+            <article class="product-card">
+              <h3 class="product-card__title">Savings Amplifier Account</h3>
+              <p class="product-card__desc">
+                Earn a competitive interest rate on every dollar saved with no
+                monthly fee.
+              </p>
+              <ul class="product-card__features">
+                <li>No monthly fee</li>
+                <li>Competitive interest rate</li>
+                <li>Easy transfers to checking</li>
+              </ul>
+              <a href="#" class="btn-card-primary">Open account</a>
+              <a href="#" class="btn-card-link">Learn more</a>
+            </article>
+            <article class="product-card">
+              <h3 class="product-card__title">
+                BMO Premium Rate Savings Account
+              </h3>
+              <p class="product-card__desc">
+                Grow your savings faster with a premium interest rate and the
+                security of a BMO account.
+              </p>
+              <ul class="product-card__features">
+                <li>Premium interest rate</li>
+                <li>FDIC insured deposits</li>
+                <li>Flexible access to funds</li>
+              </ul>
+              <a href="#" class="btn-card-primary">Open account</a>
+              <a href="#" class="btn-card-link">Learn more</a>
+            </article>
+            <article class="product-card product-card--promo">
+              <div class="product-card__promo-label">New to the U.S.?</div>
+              <h3 class="product-card__title">NewStart&#174; Program</h3>
+              <p class="product-card__desc">
+                Get a free checking account for one year and other exclusive
+                benefits when you&#39;re new to the U.S.
+              </p>
+              <a href="#" class="btn-card-primary">Learn more</a>
+            </article>
+          </div>
+          <div class="help-chooser">
+            <p class="help-chooser__text">
+              Not sure where to begin? We&#39;ll help you choose.
+            </p>
+            <a href="#" class="btn-chooser">Find a bank account</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Special Offers Banner -->
+      <div class="promo-banner promo-banner--blue">
+        <div class="promo-banner__inner">
+          <div class="promo-banner__text">
+            <p class="promo-banner__eyebrow">Special Offers</p>
+            <h2 class="promo-banner__title">
+              From everyday banking to credit cards, find ways to save money and
+              make real financial progress.
+            </h2>
+          </div>
+          <a href="#offers" class="btn-promo-white">Explore offers</a>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           CREDIT CARDS
+      ══════════════════════════════════════ -->
+      <section id="cards" class="product-section">
+        <div class="product-section__inner">
+          <div class="product-section__header">
+            <div>
+              <h2 class="product-section__title">Credit Cards</h2>
+              <p class="product-section__desc">
+                Find a card that rewards the way you spend.
+              </p>
+            </div>
+            <a href="#" class="btn-outline">Browse credit cards</a>
+          </div>
+          <div class="product-grid">
+            <article class="product-card product-card--featured">
+              <div class="product-card__badge">Cash Back</div>
+              <h3 class="product-card__title">BMO Cash Back Credit Card</h3>
+              <p class="product-card__desc">
+                Enjoy low intro APR on purchases when you apply by June 30,
+                2026. Earn cash back on everyday spending.
+              </p>
+              <ul class="product-card__features">
+                <li>Low intro APR on purchases</li>
+                <li>Cash back on every purchase</li>
+                <li>No annual fee option</li>
+              </ul>
+              <a href="#" class="btn-card-primary">Apply now</a>
+              <a href="#" class="btn-card-link">Learn more</a>
+            </article>
+            <article class="product-card">
+              <h3 class="product-card__title">BMO Rewards Mastercard&#174;</h3>
+              <p class="product-card__desc">
+                Earn points on every dollar you spend and redeem for travel,
+                merchandise, or statement credits.
+              </p>
+              <ul class="product-card__features">
+                <li>Earn points on all purchases</li>
+                <li>Flexible redemption options</li>
+                <li>Travel insurance included</li>
+              </ul>
+              <a href="#" class="btn-card-primary">Apply now</a>
+              <a href="#" class="btn-card-link">Learn more</a>
+            </article>
+            <article class="product-card">
+              <h3 class="product-card__title">
+                BMO&#174; Preferred Rate Mastercard&#174;
+              </h3>
+              <p class="product-card__desc">
+                Take advantage of a low ongoing interest rate on purchases and
+                cash advances.
+              </p>
+              <ul class="product-card__features">
+                <li>Low ongoing interest rate</li>
+                <li>No annual fee</li>
+                <li>Balance transfer options</li>
+              </ul>
+              <a href="#" class="btn-card-primary">Apply now</a>
+              <a href="#" class="btn-card-link">Learn more</a>
+            </article>
+            <article class="product-card">
+              <h3 class="product-card__title">BMO Travel Credit Card</h3>
+              <p class="product-card__desc">
+                Earn travel rewards on every purchase and enjoy complimentary
+                airport lounge access.
+              </p>
+              <ul class="product-card__features">
+                <li>Travel rewards on all purchases</li>
+                <li>Airport lounge access</li>
+                <li>Comprehensive travel insurance</li>
+              </ul>
+              <a href="#" class="btn-card-primary">Apply now</a>
+              <a href="#" class="btn-card-link">Learn more</a>
+            </article>
+          </div>
+          <div class="help-chooser">
+            <p class="help-chooser__text">Need help choosing a credit card?</p>
+            <a href="#" class="btn-chooser">Find a credit card</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           MORTGAGES
+      ══════════════════════════════════════ -->
+      <section id="mortgages" class="product-section product-section--alt">
+        <div class="product-section__inner">
+          <div class="product-section__header">
+            <div>
+              <h2 class="product-section__title">Mortgages</h2>
+              <p class="product-section__desc">
+                Lock in a great rate and get into your home sooner.
+              </p>
+            </div>
+            <a href="#" class="btn-outline">Explore mortgages</a>
+          </div>
+          <div class="mortgage-highlight">
+            <div class="mortgage-highlight__left">
+              <span class="mortgage-highlight__badge">Rate Guarantee</span>
+              <h3>Lock in BMO&#39;s 130-day mortgage rate guarantee</h3>
+              <p>
+                Get pre-approved and we&#39;ll hold your rate for 130 days while
+                you find your perfect home.
+              </p>
+              <div class="mortgage-highlight__actions">
+                <a href="#" class="btn-card-primary">Get pre-approved</a>
+                <a href="#" class="btn-outline">Learn more</a>
+              </div>
+            </div>
+            <div class="mortgage-rates">
+              <p class="mortgage-rates__heading">Current Featured Rates</p>
+              <div class="rate-row">
+                <span class="rate-term">5-year fixed</span>
+                <span class="rate-val">4.99%</span>
+              </div>
+              <div class="rate-row">
+                <span class="rate-term">3-year fixed</span>
+                <span class="rate-val">5.19%</span>
+              </div>
+              <div class="rate-row">
+                <span class="rate-term">5-year variable</span>
+                <span class="rate-val">5.45%</span>
+              </div>
+              <a href="#" class="btn-card-link">See all mortgage rates</a>
+              <p class="rate-disclaimer">Rates subject to change. OAC.</p>
+            </div>
+          </div>
+          <div class="product-grid product-grid--3">
+            <article class="product-card">
+              <h3 class="product-card__title">Mortgage Renewal Tips</h3>
+              <p class="product-card__desc">
+                Navigate your renewal with confidence. Learn what to look for
+                when your term is up.
+              </p>
+              <a href="#" class="btn-card-link">Read tips</a>
+            </article>
+            <article class="product-card">
+              <h3 class="product-card__title">Refinance Your Mortgage</h3>
+              <p class="product-card__desc">
+                Learn how refinancing can help fund renovations, education, or
+                other financial goals.
+              </p>
+              <a href="#" class="btn-card-link">Learn more</a>
+            </article>
+            <article class="product-card">
+              <h3 class="product-card__title">Mortgage Calculators</h3>
+              <p class="product-card__desc">
+                Estimate your payments, affordability, and compare mortgage
+                options side by side.
+              </p>
+              <a href="#" class="btn-card-link">Try a calculator</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           INVESTING
+      ══════════════════════════════════════ -->
+      <section id="investing" class="product-section">
+        <div class="product-section__inner">
+          <div class="product-section__header">
+            <div>
+              <h2 class="product-section__title">Investing</h2>
+              <p class="product-section__desc">
+                Grow your wealth with accounts and tools built for every type of
+                investor.
+              </p>
+            </div>
+            <a href="#" class="btn-outline">Invest with BMO</a>
+          </div>
+          <div class="invest-grid">
+            <article class="invest-card invest-card--highlight">
+              <p class="invest-card__eyebrow">Tax-Free Growth</p>
+              <h3 class="invest-card__title">Open a TFSA or FHSA Today</h3>
+              <p class="invest-card__desc">
+                Shelter your investment gains from tax. Save for your first home
+                — tax-free.
+              </p>
+              <a href="#" class="btn-card-primary">Open an account</a>
+            </article>
+            <div class="invest-options">
+              <a href="#" class="invest-option">
+                <div class="invest-option__body">
+                  <span class="invest-option__title"
+                    >BMO InvestorLine Self-Directed</span
+                  >
+                  <span class="invest-option__desc"
+                    >Trade stocks, ETFs, options, and more with low
+                    commissions.</span
+                  >
+                </div>
+                <span class="invest-option__arrow">&#8594;</span>
+              </a>
+              <a href="#" class="invest-option">
+                <div class="invest-option__body">
+                  <span class="invest-option__title">BMO SmartFolio</span>
+                  <span class="invest-option__desc"
+                    >Automated, low-cost portfolio management aligned to your
+                    goals.</span
+                  >
+                </div>
+                <span class="invest-option__arrow">&#8594;</span>
+              </a>
+              <a href="#" class="invest-option">
+                <div class="invest-option__body">
+                  <span class="invest-option__title">Work with an Advisor</span>
+                  <span class="invest-option__desc"
+                    >Get personalized advice from a BMO investment
+                    professional.</span
+                  >
+                </div>
+                <span class="invest-option__arrow">&#8594;</span>
+              </a>
+              <a href="#" class="invest-option">
+                <div class="invest-option__body">
+                  <span class="invest-option__title"
+                    >GICs &amp; Fixed Income</span
+                  >
+                  <span class="invest-option__desc"
+                    >Lock in guaranteed returns with a range of GIC terms.</span
+                  >
+                </div>
+                <span class="invest-option__arrow">&#8594;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Financial Resources Banner -->
+      <div class="promo-banner promo-banner--dark">
+        <div class="promo-banner__inner">
+          <div class="promo-banner__text">
+            <p class="promo-banner__eyebrow">Financial Resources</p>
+            <h2 class="promo-banner__title">
+              Access our financial resource hub to help you manage your money
+              and plan for your future.
+            </h2>
+          </div>
+          <a href="#learn" class="btn-promo-white">Get started</a>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           LEARNING CENTRE
+      ══════════════════════════════════════ -->
+      <section id="learn" class="product-section product-section--alt">
+        <div class="product-section__inner">
+          <div class="product-section__header">
+            <div>
+              <h2 class="product-section__title">Financial Learning Centre</h2>
+              <p class="product-section__desc">
+                Build your financial knowledge with guides, articles, and
+                calculators.
+              </p>
+            </div>
+            <a href="#" class="btn-outline">Explore resources</a>
+          </div>
+          <div class="product-grid product-grid--3">
+            <article class="learn-card">
+              <div class="learn-card__cat">Banking Basics</div>
+              <h3 class="learn-card__title">How to switch banks in 6 steps</h3>
+              <p class="learn-card__desc">
+                Moving your banking to BMO is easier than you think. Here&#39;s
+                a step-by-step guide.
+              </p>
+              <a href="#" class="btn-card-link">Read article</a>
+            </article>
+            <article class="learn-card">
+              <div class="learn-card__cat">Credit</div>
+              <h3 class="learn-card__title">
+                Credit cards explained in 15 minutes
+              </h3>
+              <p class="learn-card__desc">
+                Understand interest rates, grace periods, and rewards to make
+                the most of your card.
+              </p>
+              <a href="#" class="btn-card-link">Read article</a>
+            </article>
+            <article class="learn-card">
+              <div class="learn-card__cat">Home Buying</div>
+              <h3 class="learn-card__title">
+                What is the First Home Savings Account?
+              </h3>
+              <p class="learn-card__desc">
+                Learn how the FHSA lets first-time buyers save up to $40,000
+                tax-free toward a home.
+              </p>
+              <a href="#" class="btn-card-link">Read article</a>
+            </article>
+            <article class="learn-card">
+              <div class="learn-card__cat">Economics</div>
+              <h3 class="learn-card__title">What is Inflation?</h3>
+              <p class="learn-card__desc">
+                Understand how inflation affects your purchasing power and what
+                you can do about it.
+              </p>
+              <a href="#" class="btn-card-link">Read article</a>
+            </article>
+            <article class="learn-card">
+              <div class="learn-card__cat">Investing</div>
+              <h3 class="learn-card__title">BMO Smarter Investing Podcast</h3>
+              <p class="learn-card__desc">
+                Tune in to expert conversations on markets, retirement planning,
+                and growing your wealth.
+              </p>
+              <a href="#" class="btn-card-link">Listen now</a>
+            </article>
+            <article class="learn-card">
+              <div class="learn-card__cat">Fraud Awareness</div>
+              <h3 class="learn-card__title">
+                Phishing scams: Can you spot the signs?
+              </h3>
+              <p class="learn-card__desc">
+                Try our Phish Challenge to test your ability to identify
+                phishing attempts and stay safe.
+              </p>
+              <a href="#" class="btn-card-link">Try the challenge</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           SPECIAL OFFERS
+      ══════════════════════════════════════ -->
+      <section id="offers" class="product-section">
+        <div class="product-section__inner">
+          <div class="product-section__header">
+            <div>
+              <h2 class="product-section__title">
+                Special Offers &amp; Programs
+              </h2>
+              <p class="product-section__desc">
+                Exclusive offers and banking programs designed for your life
+                stage.
+              </p>
+            </div>
+          </div>
+          <div class="offers-grid">
+            <a href="#" class="offer-tile">
+              <div class="offer-tile__icon">&#127891;</div>
+              <h3 class="offer-tile__title">Students</h3>
+              <p class="offer-tile__desc">
+                Free checking, no monthly fees, and a student credit card to
+                build credit.
+              </p>
+              <span class="offer-tile__cta">Learn more &#8594;</span>
+            </a>
+            <a href="#" class="offer-tile">
+              <div class="offer-tile__icon">&#9992;</div>
+              <h3 class="offer-tile__title">Newcomers to the U.S.</h3>
+              <p class="offer-tile__desc">
+                Start your U.S. banking journey with our NewStart&#174; Program.
+              </p>
+              <span class="offer-tile__cta">Learn more &#8594;</span>
+            </a>
+            <a href="#" class="offer-tile">
+              <div class="offer-tile__icon">&#129499;</div>
+              <h3 class="offer-tile__title">Military &amp; Veterans</h3>
+              <p class="offer-tile__desc">
+                Banking benefits and recognition for those who serve.
+              </p>
+              <span class="offer-tile__cta">Learn more &#8594;</span>
+            </a>
+            <a href="#" class="offer-tile">
+              <div class="offer-tile__icon">&#128102;</div>
+              <h3 class="offer-tile__title">Kids &amp; Teens</h3>
+              <p class="offer-tile__desc">
+                Smart money habits start early. Open a no-fee account for
+                children under 18.
+              </p>
+              <span class="offer-tile__cta">Learn more &#8594;</span>
+            </a>
+            <a href="#" class="offer-tile">
+              <div class="offer-tile__icon">&#127968;</div>
+              <h3 class="offer-tile__title">Seniors</h3>
+              <p class="offer-tile__desc">
+                Special pricing and benefits for customers 60 and over.
+              </p>
+              <span class="offer-tile__cta">Learn more &#8594;</span>
+            </a>
+            <a href="#" class="offer-tile">
+              <div class="offer-tile__icon">&#128176;</div>
+              <h3 class="offer-tile__title">Cash Back Offers</h3>
+              <p class="offer-tile__desc">
+                Limited-time cash back promotions on credit cards, mortgages,
+                and more.
+              </p>
+              <span class="offer-tile__cta">Learn more &#8594;</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Support Banner -->
+      <div class="promo-banner promo-banner--teal">
+        <div class="promo-banner__inner">
+          <div class="promo-banner__text">
+            <p class="promo-banner__eyebrow">BMO Online Support</p>
+            <h2 class="promo-banner__title">
+              The fastest way to get support. Start by answering a few
+              questions.
+            </h2>
+          </div>
+          <a href="#" class="btn-promo-white">Get support</a>
+        </div>
+      </div>
+    </main>
+
+    <!-- ══════════════════════════════════════
+         FOOTER
+    ══════════════════════════════════════ -->
+    <footer class="site-footer">
+      <div class="footer__inner">
+        <div class="footer__cols">
+          <div class="footer__col">
+            <p class="footer__col-heading">Explore our services</p>
+            <a href="#" class="footer__link">Bank Accounts</a>
+            <a href="#" class="footer__link">Credit Cards</a>
+            <a href="#" class="footer__link">Mortgages</a>
+            <a href="#" class="footer__link">Loans</a>
+            <a href="#" class="footer__link">Investments</a>
+            <a href="#" class="footer__link">Insurance</a>
+          </div>
+          <div class="footer__col">
+            <p class="footer__col-heading">Security Centre</p>
+            <a href="#" class="footer__link">How We Protect You</a>
+            <a href="#" class="footer__link">Security Tips</a>
+            <a href="#" class="footer__link">Report Fraud</a>
+            <a href="#" class="footer__link">Security Alerts</a>
+          </div>
+          <div class="footer__col">
+            <p class="footer__col-heading">Ways to Bank</p>
+            <a href="#" class="footer__link">Register for Online Banking</a>
+            <a href="#" class="footer__link">Digital Banking</a>
+            <a href="#" class="footer__link">Pay Bills</a>
+            <a href="#" class="footer__link">BMO Alerts</a>
+          </div>
+          <div class="footer__col">
+            <p class="footer__col-heading">Customer Support</p>
+            <a href="#" class="footer__link">Branch Locator</a>
+            <a href="#" class="footer__link">Book an Appointment</a>
+            <a href="#" class="footer__link">Contact Us</a>
+            <a href="#" class="footer__link">Careers</a>
+            <a href="#" class="footer__link">Newsroom</a>
+          </div>
+        </div>
+        <div class="footer__bottom">
+          <div class="footer__bottom-logo">
+            <img
+              src="https://c.animaapp.com/mpcpo4m9UEohIQ/img/bmo-blue-on-transparent-en_3.svg"
+              alt="BMO"
+              width="100"
+              height="28"
+              style="height:28px;width:auto;display:block;filter:brightness(0) invert(1);"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+            /><span
+              style="display:none;color:white;font-size:1.25rem;font-weight:700;letter-spacing:-0.02em;"
+              >BMO</span
+            >
+          </div>
+          <div class="footer__bottom-links">
+            <a href="#" class="footer__bottom-link">Privacy</a>
+            <a href="#" class="footer__bottom-link">Legal</a>
+            <a href="#" class="footer__bottom-link">Accessibility</a>
+            <a href="#" class="footer__bottom-link">Terms of Use</a>
+            <a href="#" class="footer__bottom-link">Feedback</a>
+          </div>
+        </div>
+        <div class="footer__legal">
+          <p>
+            &#169; 2026 BMO Financial Group. All rights reserved. BMO and the
+            BMO logo are registered trademarks.
+          </p>
+          <p>Deposits held at BMO Bank N.A. are FDIC insured.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

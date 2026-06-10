@@ -1,0 +1,3053 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BMO Admin Panel — Deposit &amp; User Management</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html { font-size: 16px; }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, "Helvetica Neue", sans-serif;
+        background: #f0f4fa;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      a { text-decoration: none; color: inherit; }
+      button { font-family: inherit; cursor: pointer; }
+
+      /* ── LOGIN SCREEN ── */
+      #adminLoginScreen {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 2rem 1.25rem;
+        background: linear-gradient(135deg, #003b74 0%, #0054a6 60%, #1a6dd4 100%);
+      }
+      .admin-login-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2.5rem 2rem;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.22);
+      }
+      .admin-login-logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.75rem;
+      }
+      .admin-login-logo img { height: 32px; width: auto; filter: none; }
+      .admin-login-logo__badge {
+        background: #1a5fa8;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        padding: 0.2rem 0.55rem;
+        border-radius: 4px;
+        text-transform: uppercase;
+      }
+      .admin-login__title { font-size: 1.5rem; font-weight: 700; color: #0054a6; margin: 0 0 0.35rem; }
+      .admin-login__sub { font-size: 0.875rem; color: #6b7a94; margin: 0 0 1.75rem; }
+      .admin-field { margin-bottom: 1.5rem; }
+      .admin-field__label { display: block; font-size: 0.875rem; color: #0054a6; font-weight: 600; margin-bottom: 0.4rem; }
+      .admin-field__input {
+        width: 100%;
+        border: none;
+        border-bottom: 1.5px solid #aab4c5;
+        background: transparent;
+        padding: 0.5rem 0;
+        font-size: 1rem;
+        color: #1a1f2e;
+        outline: none;
+        transition: border-color 0.2s;
+        font-family: inherit;
+      }
+      .admin-field__input:focus { border-bottom-color: #0054a6; }
+      .admin-login__error {
+        display: none;
+        background: #fde8e8;
+        border: 1px solid #f5c6c6;
+        border-radius: 8px;
+        padding: 0.7rem 1rem;
+        font-size: 0.875rem;
+        color: #b91c1c;
+        margin-bottom: 1.25rem;
+      }
+      .admin-login__error.visible { display: block; }
+      .admin-login-btn {
+        display: block;
+        width: 100%;
+        background: #0054a6;
+        color: white;
+        border: none;
+        border-radius: 9999px;
+        padding: 1rem;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.18s;
+      }
+      .admin-login-btn:hover { background: #003b74; }
+
+      /* ── TAB BADGE ── */
+      .admin-tab-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #e07b00;
+        color: white;
+        font-size: 0.65rem;
+        font-weight: 800;
+        min-width: 18px;
+        height: 18px;
+        border-radius: 9999px;
+        padding: 0 4px;
+        margin-left: 6px;
+        vertical-align: middle;
+        line-height: 1;
+      }
+
+      /* ── PAGE TABS ── */
+      .admin-page-tabs {
+        display: flex;
+        gap: 0;
+        border-bottom: 2px solid #eef2f7;
+        background: white;
+        padding: 0 1.5rem;
+        position: sticky;
+        top: 64px;
+        z-index: 90;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .admin-page-tabs::-webkit-scrollbar { display: none; }
+      .admin-page-tab {
+        padding: 1rem 1.5rem;
+        background: none;
+        border: none;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: #6b7a94;
+        cursor: pointer;
+        position: relative;
+        font-family: inherit;
+        letter-spacing: 0.04em;
+        transition: color 0.15s;
+        white-space: nowrap;
+      }
+      .admin-page-tab:hover { color: #0054a6; }
+      .admin-page-tab--active { color: #0054a6; }
+      .admin-page-tab--active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px; left: 0; right: 0;
+        height: 3px;
+        background: #0054a6;
+        border-radius: 2px 2px 0 0;
+      }
+
+      /* ── ADMIN DASHBOARD ── */
+      #adminDashboard { display: none; flex: 1; flex-direction: column; min-height: 100vh; }
+
+      /* Top bar */
+      .admin-topbar {
+        background: #003b74;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        height: 64px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+        flex-shrink: 0;
+      }
+      .admin-topbar__left { display: flex; align-items: center; gap: 1rem; }
+      .admin-topbar__logo { height: 28px; filter: brightness(0) invert(1); }
+      .admin-topbar__badge {
+        background: rgba(255,255,255,0.18);
+        border: 1px solid rgba(255,255,255,0.35);
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        text-transform: uppercase;
+      }
+      .admin-topbar__right { display: flex; align-items: center; gap: 1.25rem; }
+      .admin-topbar__user { font-size: 0.875rem; color: rgba(255,255,255,0.85); font-weight: 500; }
+      .admin-topbar__logout {
+        background: rgba(255,255,255,0.12);
+        border: 1.5px solid rgba(255,255,255,0.3);
+        color: white;
+        border-radius: 6px;
+        padding: 0.4rem 1rem;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.15s;
+        font-family: inherit;
+      }
+      .admin-topbar__logout:hover { background: rgba(255,255,255,0.22); }
+
+      /* Main content */
+      .admin-main { flex: 1; padding: 2rem 1.5rem 3rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+      /* Stats row */
+      .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+      .admin-stat-card { background: white; border-radius: 12px; padding: 1.25rem 1.5rem; border-left: 4px solid #0054a6; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+      .admin-stat-card--pending   { border-left-color: #e07b00; }
+      .admin-stat-card--approved  { border-left-color: #00a651; }
+      .admin-stat-card--rejected  { border-left-color: #dc2626; }
+      .admin-stat-card--total     { border-left-color: #0054a6; }
+      .admin-stat-card__label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7a94; margin-bottom: 0.4rem; }
+      .admin-stat-card__value { font-size: 2rem; font-weight: 700; color: #1a1f2e; line-height: 1; }
+      .admin-stat-card__sub { font-size: 0.8125rem; color: #a0aab8; margin-top: 0.3rem; }
+
+      /* Table section */
+      .admin-section { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; }
+      .admin-section__header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.5rem; border-bottom: 1px solid #eef2f7; gap: 1rem; flex-wrap: wrap; }
+      .admin-section__title { font-size: 1.0625rem; font-weight: 700; color: #1a1f2e; }
+      .admin-section__controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+
+      /* Filter pills */
+      .admin-filter-group { display: flex; gap: 0.35rem; }
+      .admin-filter-pill { background: #f0f4fa; border: 1.5px solid transparent; border-radius: 9999px; padding: 0.35rem 0.85rem; font-size: 0.8125rem; font-weight: 600; color: #6b7a94; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+      .admin-filter-pill:hover { border-color: #0054a6; color: #0054a6; }
+      .admin-filter-pill--active { background: #0054a6; color: white; border-color: #0054a6; }
+      .admin-filter-pill--pending.admin-filter-pill--active   { background: #e07b00; border-color: #e07b00; }
+      .admin-filter-pill--approved.admin-filter-pill--active  { background: #00a651; border-color: #00a651; }
+      .admin-filter-pill--rejected.admin-filter-pill--active  { background: #dc2626; border-color: #dc2626; }
+
+      /* Refresh btn */
+      .admin-refresh-btn { display: flex; align-items: center; gap: 0.4rem; background: none; border: 1.5px solid #d0d9e8; border-radius: 8px; padding: 0.4rem 0.9rem; font-size: 0.8125rem; font-weight: 600; color: #0054a6; cursor: pointer; transition: border-color 0.15s, background 0.15s; font-family: inherit; }
+      .admin-refresh-btn:hover { background: #f0f6ff; border-color: #0054a6; }
+
+      /* Empty state */
+      .admin-empty { text-align: center; padding: 4rem 2rem; }
+      .admin-empty__icon { color: #c0cad8; margin-bottom: 1rem; }
+      .admin-empty__text { font-size: 1rem; color: #6b7a94; margin: 0 0 0.4rem; }
+      .admin-empty__sub { font-size: 0.875rem; color: #a0aab8; margin: 0; }
+
+      /* Table */
+      .admin-table-wrap { overflow-x: auto; }
+      table.admin-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+      .admin-table thead tr { background: #f8fafb; border-bottom: 2px solid #eef2f7; }
+      .admin-table th { padding: 0.85rem 1.1rem; text-align: left; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7a94; white-space: nowrap; }
+      .admin-table tbody tr { border-bottom: 1px solid #f0f3f7; transition: background 0.12s; }
+      .admin-table tbody tr:last-child { border-bottom: none; }
+      .admin-table tbody tr:hover { background: #f8fafb; }
+      .admin-table td { padding: 1rem 1.1rem; font-size: 0.9375rem; color: #1a1f2e; vertical-align: middle; }
+
+      /* Status badge */
+      .admin-status-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+      .admin-status-badge--pending  { background: #fff4e6; color: #c45e00; }
+      .admin-status-badge--approved { background: #e6f9ee; color: #007a36; }
+      .admin-status-badge--rejected { background: #fee2e2; color: #b91c1c; }
+
+      /* Action buttons */
+      .admin-action-group { display: flex; gap: 0.5rem; flex-wrap: nowrap; }
+      .admin-action-btn { border: none; border-radius: 6px; padding: 0.4rem 0.85rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; font-family: inherit; transition: opacity 0.15s; white-space: nowrap; }
+      .admin-action-btn:hover { opacity: 0.82; }
+      .admin-action-btn--approve { background: #00a651; color: white; }
+      .admin-action-btn--reject  { background: #dc2626; color: white; }
+      .admin-action-btn--view    { background: #f0f4fa; color: #0054a6; border: 1.5px solid #d0d9e8; }
+      .admin-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+      /* Thumbnails */
+      .admin-thumb-pair { display: flex; gap: 0.4rem; align-items: center; }
+      .admin-thumb { width: 56px; height: 36px; object-fit: cover; border-radius: 4px; border: 1px solid #e5eaf3; display: block; cursor: pointer; transition: transform 0.12s; }
+      .admin-thumb:hover { transform: scale(1.08); }
+      .admin-no-img { font-size: 0.75rem; color: #a0aab8; font-style: italic; }
+
+      /* Lightbox */
+      #adminLightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 9999; align-items: center; justify-content: center; }
+      #adminLightbox.open { display: flex; }
+      .admin-lightbox__img { max-width: 90vw; max-height: 85vh; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); display: block; }
+      .admin-lightbox__close { position: absolute; top: 1.25rem; right: 1.5rem; background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.3); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.25rem; font-family: inherit; transition: background 0.15s; }
+      .admin-lightbox__close:hover { background: rgba(255,255,255,0.28); }
+
+      /* Detail modal */
+      #adminDetailModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9990; align-items: center; justify-content: center; padding: 1rem; }
+      #adminDetailModal.open { display: flex; }
+      .admin-detail-card { background: white; border-radius: 16px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; box-shadow: 0 12px 48px rgba(0,0,0,0.22); }
+      .admin-detail-card__header { background: #0054a6; padding: 1.25rem 1.5rem; border-radius: 16px 16px 0 0; display: flex; align-items: center; justify-content: space-between; }
+      .admin-detail-card__title { font-size: 1.125rem; font-weight: 700; color: white; }
+      .admin-detail-close { background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.3); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; font-family: inherit; flex-shrink: 0; }
+      .admin-detail-close:hover { background: rgba(255,255,255,0.28); }
+      .admin-detail-card__body { padding: 1.5rem; }
+      .admin-detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 0.65rem 0; border-bottom: 1px solid #f0f3f7; gap: 1rem; }
+      .admin-detail-row:last-child { border-bottom: none; }
+      .admin-detail-row__label { font-size: 0.8125rem; color: #6b7a94; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+      .admin-detail-row__value { font-size: 0.9375rem; color: #1a1f2e; font-weight: 600; text-align: right; word-break: break-all; }
+      .admin-detail-images { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.25rem; }
+      .admin-detail-img-wrap { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid #e5eaf3; }
+      .admin-detail-img-wrap img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; cursor: pointer; }
+      .admin-detail-img-label { position: absolute; bottom: 6px; left: 8px; font-size: 0.7rem; font-weight: 700; color: white; background: rgba(0,0,0,0.6); padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+      .admin-detail-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #eef2f7; }
+      .admin-detail-actions .admin-action-btn { flex: 1; padding: 0.75rem; font-size: 0.875rem; border-radius: 9999px; letter-spacing: 0.07em; text-transform: uppercase; }
+      .admin-note-field { margin-top: 1rem; }
+      .admin-note-field label { display: block; font-size: 0.8125rem; font-weight: 600; color: #0054a6; margin-bottom: 0.4rem; }
+      .admin-note-field textarea { width: 100%; border: 1.5px solid #d0d9e8; border-radius: 8px; padding: 0.65rem 0.85rem; font-size: 0.875rem; font-family: inherit; color: #1a1f2e; resize: vertical; min-height: 72px; outline: none; transition: border-color 0.2s; }
+      .admin-note-field textarea:focus { border-color: #0054a6; }
+
+      /* Toast */
+      #adminToast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #1a5fa8; color: white; padding: 0.85rem 1.4rem; border-radius: 10px; font-size: 0.9375rem; font-weight: 600; box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 99999; display: none; align-items: center; gap: 0.6rem; max-width: 320px; animation: toastIn 0.25s ease; }
+      #adminToast.visible { display: flex; }
+      @keyframes toastIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+      .admin-last-refresh { font-size: 0.75rem; color: #a0aab8; padding: 0.6rem 1.5rem; border-top: 1px solid #eef2f7; text-align: right; }
+
+      /* ── USERS PAGE ── */
+      #adminUsersPage { display: none; }
+      .admin-user-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; margin-bottom: 1.5rem; }
+      .admin-user-card__header { background: linear-gradient(135deg, #003b74 0%, #0054a6 100%); padding: 1.5rem 1.5rem 1.25rem; display: flex; align-items: center; gap: 1rem; }
+      .admin-user-card__avatar { width: 56px; height: 56px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; color: #0054a6; flex-shrink: 0; }
+      .admin-user-card__name { font-size: 1.25rem; font-weight: 700; color: white; line-height: 1.2; }
+      .admin-user-card__email { font-size: 0.875rem; color: rgba(255,255,255,0.82); margin-top: 0.2rem; }
+      .admin-user-card__uid-badge { margin-left: auto; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: white; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+      .admin-user-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-bottom: 1px solid #eef2f7; }
+      .admin-user-info-cell { padding: 1rem 1.5rem; border-right: 1px solid #eef2f7; border-bottom: 1px solid #eef2f7; }
+      .admin-user-info-cell:nth-child(even) { border-right: none; }
+      .admin-user-info-cell__label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7a94; margin-bottom: 0.3rem; }
+      .admin-user-info-cell__value { font-size: 0.9375rem; font-weight: 600; color: #1a1f2e; font-family: monospace; }
+      .admin-acct-rows { padding: 0; }
+      .admin-acct-row { display: flex; align-items: center; padding: 1.1rem 1.5rem; border-bottom: 1px solid #f0f3f7; gap: 1rem; }
+      .admin-acct-row:last-child { border-bottom: none; }
+      .admin-acct-row__dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+      .admin-acct-row__info { flex: 1; }
+      .admin-acct-row__name { font-size: 1rem; font-weight: 700; color: #1a1f2e; display: block; }
+      .admin-acct-row__num { font-size: 0.8125rem; color: #6b7a94; display: block; margin-top: 0.1rem; }
+      .admin-acct-row__balance { font-size: 1.375rem; font-weight: 700; color: #1a1f2e; flex-shrink: 0; }
+      .admin-acct-row__actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+      /* Fund modal */
+      #adminFundModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9990; align-items: center; justify-content: center; padding: 1rem; }
+      #adminFundModal.open { display: flex; }
+      .admin-fund-card { background: white; border-radius: 16px; width: 100%; max-width: 440px; box-shadow: 0 12px 48px rgba(0,0,0,0.22); overflow: hidden; }
+      .admin-fund-card__header { padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+      .admin-fund-card__header--add { background: #00a651; }
+      .admin-fund-card__header--sub { background: #dc2626; }
+      .admin-fund-card__title { font-size: 1.125rem; font-weight: 700; color: white; }
+      .admin-fund-close { background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.3); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; font-family: inherit; }
+      .admin-fund-close:hover { background: rgba(255,255,255,0.28); }
+      .admin-fund-card__body { padding: 1.5rem; }
+      .admin-fund-acct-badge { background: #f0f4fa; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem; }
+      .admin-fund-acct-badge__dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+      .admin-fund-acct-badge__name { font-size: 0.9375rem; font-weight: 700; color: #1a1f2e; }
+      .admin-fund-acct-badge__bal { font-size: 0.875rem; color: #6b7a94; margin-left: auto; }
+      .admin-fund-label { display: block; font-size: 0.875rem; font-weight: 600; color: #0054a6; margin-bottom: 0.4rem; }
+      .admin-fund-input-row { display: flex; align-items: center; border: 2px solid #d0d9e8; border-radius: 10px; overflow: hidden; margin-bottom: 1.25rem; transition: border-color 0.2s; }
+      .admin-fund-input-row:focus-within { border-color: #0054a6; }
+      .admin-fund-input-row__prefix { background: #f0f4fa; padding: 0.75rem 0.9rem; font-size: 1.25rem; font-weight: 700; color: #0054a6; border-right: 2px solid #d0d9e8; flex-shrink: 0; }
+      .admin-fund-input { flex: 1; border: none; outline: none; padding: 0.75rem 1rem; font-size: 1.25rem; font-weight: 600; color: #1a1f2e; font-family: inherit; -moz-appearance: textfield; }
+      .admin-fund-input::-webkit-outer-spin-button, .admin-fund-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+      .admin-fund-note-label { display: block; font-size: 0.875rem; font-weight: 600; color: #6b7a94; margin-bottom: 0.4rem; }
+      .admin-fund-note-input { width: 100%; border: 1.5px solid #d0d9e8; border-radius: 8px; padding: 0.65rem 0.85rem; font-size: 0.875rem; font-family: inherit; color: #1a1f2e; resize: vertical; min-height: 60px; outline: none; transition: border-color 0.2s; margin-bottom: 1.25rem; }
+      .admin-fund-note-input:focus { border-color: #0054a6; }
+      .admin-fund-submit { display: block; width: 100%; padding: 1rem; border: none; border-radius: 9999px; font-size: 1rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; cursor: pointer; font-family: inherit; transition: opacity 0.15s; }
+      .admin-fund-submit:hover { opacity: 0.88; }
+      .admin-fund-submit--add { background: #00a651; color: white; }
+      .admin-fund-submit--sub { background: #dc2626; color: white; }
+
+      /* ── ADD MONEY WIZARD MODAL ── */
+      #adminAddMoneyModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9995; align-items: center; justify-content: center; padding: 1rem; }
+      #adminAddMoneyModal.open { display: flex; }
+      .admin-addmoney-card { background: white; border-radius: 16px; width: 100%; max-width: 460px; box-shadow: 0 12px 48px rgba(0,0,0,0.24); overflow: hidden; }
+      .admin-addmoney-header { background: linear-gradient(135deg, #003b74 0%, #0054a6 100%); padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+      .admin-addmoney-header__left { display: flex; align-items: center; gap: 0.75rem; }
+      .admin-addmoney-header__icon { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .admin-addmoney-header__title { font-size: 1.125rem; font-weight: 700; color: white; line-height: 1.2; }
+      .admin-addmoney-header__step { font-size: 0.75rem; color: rgba(255,255,255,0.75); margin-top: 0.15rem; }
+      .admin-addmoney-close { background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.3); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; font-family: inherit; flex-shrink: 0; }
+      .admin-addmoney-close:hover { background: rgba(255,255,255,0.28); }
+      .admin-addmoney-steps { display: flex; align-items: center; justify-content: center; gap: 0; padding: 1rem 1.5rem 0.25rem; background: #f8fafb; border-bottom: 1px solid #eef2f7; }
+      .admin-addmoney-step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; background: #e5eaf3; color: #6b7a94; flex-shrink: 0; transition: all 0.2s; }
+      .admin-addmoney-step-dot.active { background: #0054a6; color: white; }
+      .admin-addmoney-step-dot.done   { background: #00a651; color: white; }
+      .admin-addmoney-step-line { flex: 1; height: 2px; background: #e5eaf3; margin: 0 4px; transition: background 0.2s; }
+      .admin-addmoney-step-line.done { background: #00a651; }
+      .admin-addmoney-step-labels { display: flex; justify-content: space-between; padding: 0.3rem 1.5rem 0.85rem; background: #f8fafb; border-bottom: 1px solid #eef2f7; }
+      .admin-addmoney-step-label { font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: #a0aab8; flex: 1; text-align: center; transition: color 0.2s; }
+      .admin-addmoney-step-label.active { color: #0054a6; }
+      .admin-addmoney-step-label.done   { color: #00a651; }
+      .admin-addmoney-body { padding: 1.5rem; }
+      .admin-acct-options { display: flex; flex-direction: column; gap: 0.75rem; }
+      .admin-acct-option { display: flex; align-items: center; gap: 1rem; border: 2px solid #e5eaf3; border-radius: 12px; padding: 1.1rem 1.25rem; cursor: pointer; transition: all 0.15s; background: white; font-family: inherit; text-align: left; width: 100%; }
+      .admin-acct-option:hover { border-color: #0054a6; background: #f5f9ff; }
+      .admin-acct-option.selected { border-color: #0054a6; background: #eef5ff; }
+      .admin-acct-option__dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+      .admin-acct-option__info { flex: 1; }
+      .admin-acct-option__name { font-size: 1rem; font-weight: 700; color: #1a1f2e; display: block; }
+      .admin-acct-option__num { font-size: 0.8125rem; color: #6b7a94; display: block; margin-top: 0.1rem; }
+      .admin-acct-option__bal { font-size: 1rem; font-weight: 700; color: #1a1f2e; flex-shrink: 0; }
+      .admin-acct-option__check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #d0d9e8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+      .admin-acct-option.selected .admin-acct-option__check { background: #0054a6; border-color: #0054a6; }
+      .admin-am-amount-display { text-align: center; margin: 0.5rem 0 1.5rem; }
+      .admin-am-amount-display__prefix { font-size: 2rem; font-weight: 700; color: #0054a6; vertical-align: middle; }
+      .admin-am-amount-input-wrap { display: inline-flex; align-items: center; border-bottom: 2.5px solid #0054a6; padding-bottom: 0.25rem; margin-top: 0.5rem; }
+      .admin-am-amount-big { font-size: 2.75rem; font-weight: 700; color: #1a1f2e; border: none; outline: none; background: transparent; font-family: inherit; width: 160px; text-align: center; -moz-appearance: textfield; }
+      .admin-am-amount-big::-webkit-outer-spin-button, .admin-am-amount-big::-webkit-inner-spin-button { -webkit-appearance: none; }
+      .admin-am-acct-pill { display: inline-flex; align-items: center; gap: 0.5rem; background: #f0f4fa; border-radius: 20px; padding: 0.4rem 0.9rem; margin: 0 auto 1.25rem; }
+      .admin-am-acct-pill__dot { width: 10px; height: 10px; border-radius: 50%; }
+      .admin-am-acct-pill__name { font-size: 0.875rem; font-weight: 600; color: #1a1f2e; }
+      .admin-am-acct-pill__bal  { font-size: 0.8125rem; color: #6b7a94; }
+      .admin-am-field { margin-bottom: 1.25rem; }
+      .admin-am-label { display: block; font-size: 0.875rem; font-weight: 600; color: #0054a6; margin-bottom: 0.4rem; }
+      .admin-am-input { width: 100%; border: 1.5px solid #d0d9e8; border-radius: 8px; padding: 0.7rem 0.9rem; font-size: 0.9375rem; font-family: inherit; color: #1a1f2e; outline: none; transition: border-color 0.2s; background: white; }
+      .admin-am-input:focus { border-color: #0054a6; }
+      .admin-am-textarea { width: 100%; border: 1.5px solid #d0d9e8; border-radius: 8px; padding: 0.7rem 0.9rem; font-size: 0.9375rem; font-family: inherit; color: #1a1f2e; outline: none; resize: vertical; min-height: 72px; transition: border-color 0.2s; background: white; }
+      .admin-am-textarea:focus { border-color: #0054a6; }
+      .admin-am-review-rows { border: 1.5px solid #eef2f7; border-radius: 10px; overflow: hidden; margin-bottom: 1.25rem; }
+      .admin-am-review-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 0.75rem 1rem; border-bottom: 1px solid #f0f3f7; gap: 1rem; }
+      .admin-am-review-row:last-child { border-bottom: none; }
+      .admin-am-review-label { font-size: 0.8125rem; color: #6b7a94; font-weight: 500; flex-shrink: 0; }
+      .admin-am-review-value { font-size: 0.9375rem; color: #1a1f2e; font-weight: 600; text-align: right; }
+      .admin-am-nav { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+      .admin-am-back { flex: 0 0 auto; background: none; border: 1.5px solid #d0d9e8; border-radius: 9999px; padding: 0.85rem 1.5rem; font-size: 0.9375rem; font-weight: 600; color: #6b7a94; cursor: pointer; font-family: inherit; transition: border-color 0.15s, color 0.15s; }
+      .admin-am-back:hover { border-color: #0054a6; color: #0054a6; }
+      .admin-am-next { flex: 1; background: #0054a6; border: none; border-radius: 9999px; padding: 0.85rem; font-size: 1rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: white; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+      .admin-am-next:hover { background: #003b74; }
+      .admin-am-next--confirm { background: #00a651; }
+      .admin-am-next--confirm:hover { background: #007a36; }
+      .admin-no-user { text-align: center; padding: 4rem 2rem; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+      .admin-no-user__icon { color: #c0cad8; margin-bottom: 1rem; }
+      .admin-no-user__text { font-size: 1rem; color: #6b7a94; margin: 0 0 0.4rem; }
+      .admin-no-user__sub { font-size: 0.875rem; color: #a0aab8; margin: 0; }
+      .admin-txn-list { padding: 0; }
+      .admin-txn-row { display: flex; align-items: center; padding: 0.9rem 1.5rem; border-bottom: 1px solid #f0f3f7; gap: 0.85rem; }
+      .admin-txn-row:last-child { border-bottom: none; }
+      .admin-txn-row__icon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .admin-txn-row__icon--add { background: #e6f9ee; }
+      .admin-txn-row__icon--sub { background: #fee2e2; }
+      .admin-txn-row__info { flex: 1; }
+      .admin-txn-row__note { font-size: 0.9375rem; font-weight: 600; color: #1a1f2e; }
+      .admin-txn-row__meta { font-size: 0.8125rem; color: #6b7a94; margin-top: 0.1rem; }
+      .admin-txn-row__amount { font-size: 1rem; font-weight: 700; flex-shrink: 0; }
+      .admin-txn-row__amount--add { color: #00a651; }
+      .admin-txn-row__amount--sub { color: #dc2626; }
+
+      @media (max-width: 600px) {
+        .admin-main { padding: 1.25rem 0.75rem 2.5rem; }
+        .admin-topbar { padding: 0 1rem; }
+        .admin-topbar__user { display: none; }
+        .admin-table th, .admin-table td { padding: 0.75rem 0.75rem; }
+        .admin-user-info-grid { grid-template-columns: 1fr; }
+        .admin-user-info-cell { border-right: none; }
+        .admin-page-tabs { padding: 0 0.75rem; }
+        .admin-page-tab { padding: 0.9rem 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ══ ADMIN LOGIN SCREEN ══ -->
+    <div id="adminLoginScreen">
+      <div class="admin-login-card">
+        <div class="admin-login-logo">
+          <img
+            src="https://c.animaapp.com/mpcpo4m9UEohIQ/img/bmo-blue-on-transparent-en_3.svg"
+            alt="BMO"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+          />
+          <span
+            style="display:none;font-size:1.5rem;font-weight:700;color:#0054a6;"
+            >BMO</span
+          >
+          <span class="admin-login-logo__badge">Admin</span>
+        </div>
+        <h1 class="admin-login__title">Admin Sign In</h1>
+        <p class="admin-login__sub">Access the BMO Deposit Management Panel</p>
+        <div class="admin-login__error" id="adminLoginError">
+          Invalid username or password. Please try again.
+        </div>
+        <form id="adminLoginForm" novalidate>
+          <div class="admin-field">
+            <label class="admin-field__label" for="adminUser">Username</label>
+            <input
+              type="text"
+              id="adminUser"
+              class="admin-field__input"
+              autocomplete="username"
+              spellcheck="false"
+              autocapitalize="none"
+              placeholder="admin.com"
+            />
+          </div>
+          <div class="admin-field">
+            <label class="admin-field__label" for="adminPass">Password</label>
+            <input
+              type="password"
+              id="adminPass"
+              class="admin-field__input"
+              autocomplete="current-password"
+              placeholder="••••••••"
+            />
+          </div>
+          <button type="submit" class="admin-login-btn">SIGN IN</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ══ ADMIN DASHBOARD ══ -->
+    <div id="adminDashboard">
+      <header class="admin-topbar">
+        <div class="admin-topbar__left">
+          <img
+            class="admin-topbar__logo"
+            src="https://c.animaapp.com/mpcpo4m9UEohIQ/img/bmo-blue-on-transparent-en_3.svg"
+            alt="BMO"
+            onerror="this.style.display='none'"
+          />
+          <span class="admin-topbar__badge">Admin Panel</span>
+        </div>
+        <div class="admin-topbar__right">
+          <span class="admin-topbar__user">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="vertical-align:-2px;margin-right:4px;"
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+            </svg>
+            admin.com
+          </span>
+          <button class="admin-topbar__logout" id="adminLogoutBtn">
+            LOG OUT
+          </button>
+        </div>
+      </header>
+
+      <!-- Page tabs -->
+      <div class="admin-page-tabs">
+        <button class="admin-page-tab admin-page-tab--active" id="tabDeposits">
+          Deposit Requests
+        </button>
+        <button class="admin-page-tab" id="tabCheckDeposits">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="vertical-align:-2px;margin-right:4px;"
+          >
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <line x1="2" y1="10" x2="22" y2="10" />
+            <line x1="6" y1="15" x2="10" y2="15" />
+          </svg>
+          Mobile Check Deposits
+          <span
+            class="admin-tab-badge"
+            id="checkDepositBadge"
+            style="display:none;"
+          ></span>
+        </button>
+        <button class="admin-page-tab" id="tabAddCash">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="vertical-align:-2px;margin-right:4px;"
+          >
+            <rect x="2" y="6" width="20" height="13" rx="2" />
+            <path d="M2 10h20" />
+            <circle cx="12" cy="15" r="2" />
+          </svg>
+          Add Cash
+        </button>
+        <button class="admin-page-tab" id="tabTransfers">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="vertical-align:-2px;margin-right:4px;"
+          >
+            <polyline points="17 1 21 5 17 9" />
+            <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+            <polyline points="7 23 3 19 7 15" />
+            <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+          </svg>
+          Transfer Requests
+          <span
+            class="admin-tab-badge"
+            id="transferRequestBadge"
+            style="display:none;"
+          ></span>
+        </button>
+        <button class="admin-page-tab" id="tabUsers">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="vertical-align:-2px;margin-right:4px;"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+          </svg>
+          Manage Users
+        </button>
+      </div>
+
+      <main class="admin-main">
+        <!-- ══ DEPOSITS PAGE ══ -->
+        <div id="adminDepositsPage">
+          <div
+            style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem;"
+          >
+            <div>
+              <h2
+                style="margin:0 0 0.2rem;font-size:1.375rem;font-weight:700;color:#1a1f2e;"
+              >
+                Deposit Requests
+              </h2>
+              <p
+                style="margin:0;font-size:0.875rem;color:#6b7a94;"
+                id="adminSubtitle"
+              >
+                Manage incoming check deposit requests from customers
+              </p>
+            </div>
+            <button class="admin-refresh-btn" id="adminRefreshBtn">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              Refresh
+            </button>
+          </div>
+          <div class="admin-stats" id="adminStats">
+            <div class="admin-stat-card admin-stat-card--total">
+              <div class="admin-stat-card__label">Total Requests</div>
+              <div class="admin-stat-card__value" id="statTotal">0</div>
+              <div class="admin-stat-card__sub">All time</div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--pending">
+              <div class="admin-stat-card__label">Pending</div>
+              <div class="admin-stat-card__value" id="statPending">0</div>
+              <div class="admin-stat-card__sub">Awaiting review</div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--approved">
+              <div class="admin-stat-card__label">Approved</div>
+              <div class="admin-stat-card__value" id="statApproved">0</div>
+              <div class="admin-stat-card__sub">Deposits cleared</div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--rejected">
+              <div class="admin-stat-card__label">Rejected</div>
+              <div class="admin-stat-card__value" id="statRejected">0</div>
+              <div class="admin-stat-card__sub">Declined requests</div>
+            </div>
+          </div>
+          <div class="admin-section">
+            <div class="admin-section__header">
+              <span class="admin-section__title">All Deposit Requests</span>
+              <div class="admin-section__controls">
+                <div class="admin-filter-group" id="adminFilterGroup">
+                  <button
+                    class="admin-filter-pill admin-filter-pill--active"
+                    data-filter="all"
+                  >
+                    All
+                  </button>
+                  <button
+                    class="admin-filter-pill admin-filter-pill--pending"
+                    data-filter="Pending"
+                  >
+                    Pending
+                  </button>
+                  <button
+                    class="admin-filter-pill admin-filter-pill--approved"
+                    data-filter="Approved"
+                  >
+                    Approved
+                  </button>
+                  <button
+                    class="admin-filter-pill admin-filter-pill--rejected"
+                    data-filter="Rejected"
+                  >
+                    Rejected
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="admin-table-wrap" id="adminTableWrap"></div>
+            <div class="admin-last-refresh" id="adminLastRefresh">
+              Not yet refreshed
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ MOBILE CHECK DEPOSITS PAGE ══ -->
+        <div id="adminCheckDepositsPage" style="display:none;">
+          <div
+            style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem;"
+          >
+            <div>
+              <h2
+                style="margin:0 0 0.2rem;font-size:1.375rem;font-weight:700;color:#1a1f2e;"
+              >
+                Mobile Check Deposits
+              </h2>
+              <p
+                style="margin:0;font-size:0.875rem;color:#6b7a94;"
+                id="checkDepSubtitle"
+              >
+                Review and approve pending mobile check deposit requests
+              </p>
+            </div>
+            <button class="admin-refresh-btn" id="checkDepRefreshBtn">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              Refresh
+            </button>
+          </div>
+          <div class="admin-stats" style="margin-bottom:2rem;">
+            <div class="admin-stat-card admin-stat-card--total">
+              <div class="admin-stat-card__label">Total Requests</div>
+              <div class="admin-stat-card__value" id="cdStatTotal">0</div>
+              <div class="admin-stat-card__sub">All check deposits</div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--pending">
+              <div class="admin-stat-card__label">Pending</div>
+              <div class="admin-stat-card__value" id="cdStatPending">0</div>
+              <div class="admin-stat-card__sub">Awaiting review</div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--approved">
+              <div class="admin-stat-card__label">Approved</div>
+              <div class="admin-stat-card__value" id="cdStatApproved">0</div>
+              <div class="admin-stat-card__sub">Credited to balance</div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--rejected">
+              <div class="admin-stat-card__label">Declined</div>
+              <div class="admin-stat-card__value" id="cdStatRejected">0</div>
+              <div class="admin-stat-card__sub">Not processed</div>
+            </div>
+          </div>
+          <div class="admin-section">
+            <div class="admin-section__header">
+              <span class="admin-section__title">Check Deposit Requests</span>
+              <div class="admin-section__controls">
+                <div class="admin-filter-group" id="cdFilterGroup">
+                  <button
+                    class="admin-filter-pill admin-filter-pill--active"
+                    data-cdfilter="all"
+                  >
+                    All
+                  </button>
+                  <button
+                    class="admin-filter-pill admin-filter-pill--pending"
+                    data-cdfilter="Pending"
+                  >
+                    Pending
+                  </button>
+                  <button
+                    class="admin-filter-pill admin-filter-pill--approved"
+                    data-cdfilter="Approved"
+                  >
+                    Approved
+                  </button>
+                  <button
+                    class="admin-filter-pill admin-filter-pill--rejected"
+                    data-cdfilter="Rejected"
+                  >
+                    Declined
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="admin-table-wrap" id="cdTableWrap"></div>
+            <div class="admin-last-refresh" id="cdLastRefresh">
+              Not yet refreshed
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ ADD CASH PAGE ══ -->
+        <div id="adminAddCashPage" style="display:none;">
+          <div style="max-width:560px;margin:0 auto;">
+            <div style="margin-bottom:1.75rem;">
+              <h2
+                style="margin:0 0 0.25rem;font-size:1.375rem;font-weight:700;color:#1a1f2e;"
+              >
+                Add Cash to Account
+              </h2>
+              <p style="margin:0;font-size:0.875rem;color:#6b7a94;">
+                Instantly credit funds to a customer&#39;s checking or savings
+                account.
+              </p>
+            </div>
+            <div class="admin-section" style="margin-bottom:1.25rem;">
+              <div class="admin-section__header">
+                <span class="admin-section__title">1. Select Account</span>
+              </div>
+              <div style="padding:1.25rem 1.5rem;" id="addCashAcctList"></div>
+            </div>
+            <div class="admin-section" style="margin-bottom:1.25rem;">
+              <div class="admin-section__header">
+                <span class="admin-section__title">2. Enter Amount</span>
+              </div>
+              <div style="padding:1.5rem;">
+                <div
+                  style="display:flex;align-items:center;border:2px solid #d0d9e8;border-radius:12px;overflow:hidden;transition:border-color 0.2s;"
+                  id="addCashAmtWrap"
+                >
+                  <span
+                    style="background:#f0f4fa;padding:0.9rem 1.1rem;font-size:1.5rem;font-weight:700;color:#0054a6;border-right:2px solid #d0d9e8;flex-shrink:0;line-height:1;"
+                    >$</span
+                  >
+                  <input
+                    type="number"
+                    id="addCashAmount"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="0.00"
+                    style="flex:1;border:none;outline:none;padding:0.9rem 1rem;font-size:1.5rem;font-weight:600;color:#1a1f2e;font-family:inherit;-moz-appearance:textfield;background:white;"
+                    oninput="document.getElementById('addCashAmtWrap').style.borderColor=this.value?'#0054a6':'#d0d9e8';"
+                  />
+                </div>
+                <div
+                  id="addCashBalPreview"
+                  style="margin-top:0.75rem;font-size:0.875rem;color:#6b7a94;min-height:1.2em;"
+                ></div>
+              </div>
+            </div>
+            <div class="admin-section" style="margin-bottom:1.25rem;">
+              <div class="admin-section__header">
+                <span class="admin-section__title"
+                  >3. Description (optional)</span
+                >
+              </div>
+              <div style="padding:1.25rem 1.5rem;">
+                <textarea
+                  id="addCashDesc"
+                  placeholder="e.g. Admin credit, promotion bonus, correction..."
+                  style="width:100%;border:1.5px solid #d0d9e8;border-radius:8px;padding:0.75rem 0.9rem;font-size:0.9375rem;font-family:inherit;color:#1a1f2e;resize:vertical;min-height:72px;outline:none;transition:border-color 0.2s;box-sizing:border-box;"
+                  onfocus="this.style.borderColor='#0054a6';"
+                  onblur="this.style.borderColor='#d0d9e8';"
+                ></textarea>
+              </div>
+            </div>
+            <div class="admin-section" style="margin-bottom:1.25rem;">
+              <div class="admin-section__header">
+                <span class="admin-section__title">4. Effective Date</span>
+              </div>
+              <div
+                style="padding:1.25rem 1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;"
+                id="addCashDateList"
+              ></div>
+            </div>
+            <button
+              id="addCashSubmitBtn"
+              style="display:block;width:100%;background:#00a651;color:white;border:none;border-radius:9999px;padding:1.1rem;font-size:1.0625rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:background 0.15s;box-shadow:0 4px 16px rgba(0,166,81,0.22);"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="vertical-align:-3px;margin-right:6px;"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              ADD CASH
+            </button>
+            <div
+              id="addCashError"
+              style="display:none;margin-top:0.85rem;background:#fde8e8;border:1px solid #f5c6c6;border-radius:8px;padding:0.7rem 1rem;font-size:0.875rem;color:#b91c1c;text-align:center;"
+            ></div>
+            <div class="admin-section" style="margin-top:1.75rem;">
+              <div class="admin-section__header">
+                <span class="admin-section__title">Recent Cash Additions</span>
+              </div>
+              <div id="addCashLog" class="admin-txn-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ TRANSFER REQUESTS PAGE ══ -->
+        <div id="adminTransfersPage" style="display:none;">
+          <div
+            style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem;"
+          >
+            <div>
+              <h2
+                style="margin:0 0 0.2rem;font-size:1.375rem;font-weight:700;color:#1a1f2e;"
+              >
+                Transfer Requests
+              </h2>
+              <p
+                style="margin:0;font-size:0.875rem;color:#6b7a94;"
+                id="transfersSubtitle"
+              >
+                Review and approve outbound transfer requests
+              </p>
+            </div>
+            <button class="admin-refresh-btn" id="transfersRefreshBtn">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              Refresh
+            </button>
+          </div>
+          <div class="admin-stats" style="margin-bottom:2rem;">
+            <div class="admin-stat-card admin-stat-card--total">
+              <div class="admin-stat-card__label">Total Requests</div>
+              <div class="admin-stat-card__value" id="trStatTotal">0</div>
+              <div class="admin-stat-card__sub">All time</div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--pending">
+              <div class="admin-stat-card__label">Pending</div>
+              <div class="admin-stat-card__value" id="trStatPending">0</div>
+              <div class="admin-stat-card__sub">Awaiting approval</div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--approved">
+              <div class="admin-stat-card__label">Approved</div>
+              <div class="admin-stat-card__value" id="trStatApproved">0</div>
+              <div class="admin-stat-card__sub">Funds debited</div>
+            </div>
+            <div class="admin-stat-card admin-stat-card--rejected">
+              <div class="admin-stat-card__label">Declined</div>
+              <div class="admin-stat-card__value" id="trStatRejected">0</div>
+              <div class="admin-stat-card__sub">Not processed</div>
+            </div>
+          </div>
+          <div class="admin-section">
+            <div class="admin-section__header">
+              <span class="admin-section__title">All Transfer Requests</span>
+              <div class="admin-section__controls">
+                <div class="admin-filter-group" id="trFilterGroup">
+                  <button
+                    class="admin-filter-pill admin-filter-pill--active"
+                    data-trfilter="all"
+                  >
+                    All
+                  </button>
+                  <button
+                    class="admin-filter-pill admin-filter-pill--pending"
+                    data-trfilter="Pending"
+                  >
+                    Pending
+                  </button>
+                  <button
+                    class="admin-filter-pill admin-filter-pill--approved"
+                    data-trfilter="Approved"
+                  >
+                    Approved
+                  </button>
+                  <button
+                    class="admin-filter-pill admin-filter-pill--rejected"
+                    data-trfilter="Rejected"
+                  >
+                    Declined
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="admin-table-wrap" id="trTableWrap"></div>
+            <div class="admin-last-refresh" id="trLastRefresh">
+              Not yet refreshed
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ USERS PAGE ══ -->
+        <div id="adminUsersPage">
+          <div
+            style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem;"
+          >
+            <div>
+              <h2
+                style="margin:0 0 0.2rem;font-size:1.375rem;font-weight:700;color:#1a1f2e;"
+              >
+                Manage Users
+              </h2>
+              <p
+                style="margin:0;font-size:0.875rem;color:#6b7a94;"
+                id="usersSubtitle"
+              >
+                View and manage registered customer accounts
+              </p>
+            </div>
+            <div
+              style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;"
+            >
+              <button
+                class="admin-action-btn"
+                id="adminViewEmailsBtn"
+                style="font-size:0.875rem;padding:0.55rem 1.25rem;border-radius:9999px;display:flex;align-items:center;gap:0.4rem;background:#6b21a8;color:white;border:none;"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <polyline points="2,4 12,13 22,4" />
+                </svg>
+                View Emails
+              </button>
+              <button
+                class="admin-action-btn"
+                id="adminCreateUserBtn"
+                style="font-size:0.875rem;padding:0.55rem 1.25rem;border-radius:9999px;display:flex;align-items:center;gap:0.4rem;background:#0054a6;color:white;border:none;"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                  <line x1="19" y1="8" x2="19" y2="14" />
+                  <line x1="16" y1="11" x2="22" y2="11" />
+                </svg>
+                Create User
+              </button>
+              <button
+                class="admin-action-btn admin-action-btn--approve"
+                id="adminAddMoneyBtn"
+                style="font-size:0.875rem;padding:0.55rem 1.25rem;border-radius:9999px;display:flex;align-items:center;gap:0.4rem;"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Add Money
+              </button>
+              <button class="admin-refresh-btn" id="adminUsersRefreshBtn">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="23 4 23 10 17 10" />
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                </svg>
+                Refresh
+              </button>
+            </div>
+          </div>
+          <div id="adminUsersWrap"></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="adminLightbox">
+      <button class="admin-lightbox__close" id="lightboxClose">&times;</button>
+      <img
+        src=""
+        alt="Check image"
+        class="admin-lightbox__img"
+        id="lightboxImg"
+      />
+    </div>
+
+    <!-- Add Money Wizard Modal -->
+    <div id="adminAddMoneyModal">
+      <div class="admin-addmoney-card">
+        <div class="admin-addmoney-header">
+          <div class="admin-addmoney-header__left">
+            <div class="admin-addmoney-header__icon">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+            <div>
+              <div class="admin-addmoney-header__title">Add Money</div>
+              <div class="admin-addmoney-header__step" id="amWizardStepLabel">
+                Step 1 of 4 — Select Account
+              </div>
+            </div>
+          </div>
+          <button class="admin-addmoney-close" id="adminAddMoneyClose">
+            &times;
+          </button>
+        </div>
+        <div class="admin-addmoney-steps">
+          <div class="admin-addmoney-step-dot active" id="amDot1">1</div>
+          <div class="admin-addmoney-step-line" id="amLine1"></div>
+          <div class="admin-addmoney-step-dot" id="amDot2">2</div>
+          <div class="admin-addmoney-step-line" id="amLine2"></div>
+          <div class="admin-addmoney-step-dot" id="amDot3">3</div>
+          <div class="admin-addmoney-step-line" id="amLine3"></div>
+          <div class="admin-addmoney-step-dot" id="amDot4">4</div>
+        </div>
+        <div class="admin-addmoney-step-labels">
+          <span class="admin-addmoney-step-label active" id="amLabel1"
+            >Account</span
+          >
+          <span class="admin-addmoney-step-label" id="amLabel2">Amount</span>
+          <span class="admin-addmoney-step-label" id="amLabel3"
+            >Description</span
+          >
+          <span class="admin-addmoney-step-label" id="amLabel4">Review</span>
+        </div>
+        <div class="admin-addmoney-body" id="amWizardBody"></div>
+      </div>
+    </div>
+
+    <!-- View All Emails Modal -->
+    <div
+      id="adminViewEmailsModal"
+      style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9993;align-items:center;justify-content:center;padding:1rem;"
+    >
+      <div
+        style="background:white;border-radius:16px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,0.24);"
+      >
+        <div
+          style="background:linear-gradient(135deg,#4a1272 0%,#6b21a8 100%);padding:1.25rem 1.5rem;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;"
+        >
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div
+              style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <polyline points="2,4 12,13 22,4" />
+              </svg>
+            </div>
+            <div>
+              <span style="font-size:1.125rem;font-weight:700;color:white;"
+                >Registered User Emails</span
+              >
+              <div
+                style="font-size:0.75rem;color:rgba(255,255,255,0.75);"
+                id="viewEmailsCount"
+              ></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button
+              id="copyAllEmailsBtn"
+              style="background:rgba(255,255,255,0.18);border:1.5px solid rgba(255,255,255,0.35);color:white;border-radius:8px;padding:0.35rem 0.85rem;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:0.04em;"
+            >
+              COPY ALL
+            </button>
+            <button
+              id="viewEmailsCloseBtn"
+              style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.3);color:white;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;font-family:inherit;"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+        <div id="viewEmailsBody" style="padding:1.25rem 1.5rem;"></div>
+      </div>
+    </div>
+
+    <!-- Create User Modal -->
+    <div
+      id="adminCreateUserModal"
+      style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9992;align-items:center;justify-content:center;padding:1rem;"
+    >
+      <div
+        style="background:white;border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,0.24);"
+      >
+        <div
+          style="background:linear-gradient(135deg,#003b74 0%,#0054a6 100%);padding:1.25rem 1.5rem;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;"
+        >
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div
+              style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </div>
+            <span style="font-size:1.125rem;font-weight:700;color:white;"
+              >Create New User</span
+            >
+          </div>
+          <button
+            id="createUserCloseBtn"
+            style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.3);color:white;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;font-family:inherit;"
+          >
+            &times;
+          </button>
+        </div>
+        <div style="padding:1.5rem;" id="createUserBody">
+          <p style="margin:0 0 1.25rem;font-size:0.875rem;color:#6b7a94;">
+            Fill in the details below. The user will be registered and
+            immediately appear in the user list.
+          </p>
+          <div
+            style="display:grid;grid-template-columns:1fr 1fr;gap:0 1.25rem;"
+          >
+            <div class="admin-field" style="margin-bottom:1.25rem;">
+              <label class="admin-field__label" for="cu_firstName"
+                >First Name *</label
+              ><input
+                type="text"
+                id="cu_firstName"
+                class="admin-field__input"
+                autocomplete="off"
+              /><span
+                style="font-size:0.75rem;color:#b91c1c;display:none;"
+                id="cu_err_firstName"
+                >Required</span
+              >
+            </div>
+            <div class="admin-field" style="margin-bottom:1.25rem;">
+              <label class="admin-field__label" for="cu_lastName"
+                >Last Name *</label
+              ><input
+                type="text"
+                id="cu_lastName"
+                class="admin-field__input"
+                autocomplete="off"
+              /><span
+                style="font-size:0.75rem;color:#b91c1c;display:none;"
+                id="cu_err_lastName"
+                >Required</span
+              >
+            </div>
+          </div>
+          <div class="admin-field" style="margin-bottom:1.25rem;">
+            <label class="admin-field__label" for="cu_email"
+              >Email Address *</label
+            ><input
+              type="email"
+              id="cu_email"
+              class="admin-field__input"
+              autocomplete="off"
+            /><span
+              style="font-size:0.75rem;color:#b91c1c;display:none;"
+              id="cu_err_email"
+              >Enter a valid email</span
+            >
+          </div>
+          <div class="admin-field" style="margin-bottom:1.25rem;">
+            <label class="admin-field__label" for="cu_phone">Phone Number</label
+            ><input
+              type="tel"
+              id="cu_phone"
+              class="admin-field__input"
+              autocomplete="off"
+              placeholder="e.g. 555-123-4567"
+            />
+          </div>
+          <div class="admin-field" style="margin-bottom:1.25rem;">
+            <label class="admin-field__label" for="cu_userId">User ID *</label>
+            <input
+              type="text"
+              id="cu_userId"
+              class="admin-field__input"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="none"
+            />
+            <span
+              style="font-size:0.75rem;color:#6b7a94;margin-top:0.2rem;display:block;"
+              >6–20 characters, letters and numbers only.</span
+            >
+            <span
+              style="font-size:0.75rem;color:#b91c1c;display:none;"
+              id="cu_err_userId"
+              >Must be 6–20 alphanumeric characters, and not already
+              taken.</span
+            >
+          </div>
+          <div
+            style="display:grid;grid-template-columns:1fr 1fr;gap:0 1.25rem;"
+          >
+            <div class="admin-field" style="margin-bottom:1.25rem;">
+              <label class="admin-field__label" for="cu_password"
+                >Password *</label
+              >
+              <input
+                type="password"
+                id="cu_password"
+                class="admin-field__input"
+                autocomplete="new-password"
+              />
+              <span
+                style="font-size:0.75rem;color:#6b7a94;margin-top:0.2rem;display:block;"
+                >Min. 8 chars, 1 uppercase, 1 number.</span
+              >
+              <span
+                style="font-size:0.75rem;color:#b91c1c;display:none;"
+                id="cu_err_password"
+                >Invalid password format.</span
+              >
+            </div>
+            <div class="admin-field" style="margin-bottom:1.25rem;">
+              <label class="admin-field__label" for="cu_confirmPw"
+                >Confirm Password *</label
+              >
+              <input
+                type="password"
+                id="cu_confirmPw"
+                class="admin-field__input"
+                autocomplete="new-password"
+              />
+              <span
+                style="font-size:0.75rem;color:#b91c1c;display:none;"
+                id="cu_err_confirmPw"
+                >Passwords do not match.</span
+              >
+            </div>
+          </div>
+          <div style="margin-bottom:1.25rem;">
+            <div
+              style="font-size:0.875rem;font-weight:600;color:#0054a6;margin-bottom:0.6rem;"
+            >
+              Account Type *
+            </div>
+            <div style="display:flex;gap:0.75rem;">
+              <label
+                style="flex:1;display:flex;align-items:center;gap:0.6rem;border:2px solid #e5eaf3;border-radius:10px;padding:0.75rem 1rem;cursor:pointer;"
+                id="cu_savingsLabel"
+              >
+                <input
+                  type="radio"
+                  name="cu_acctType"
+                  value="savings"
+                  id="cu_savings"
+                  style="accent-color:#0054a6;"
+                  checked
+                />
+                <div>
+                  <div
+                    style="font-size:0.875rem;font-weight:700;color:#1a1f2e;"
+                  >
+                    Savings Only
+                  </div>
+                  <div style="font-size:0.75rem;color:#6b7a94;">
+                    Savings account
+                  </div>
+                </div>
+              </label>
+              <label
+                style="flex:1;display:flex;align-items:center;gap:0.6rem;border:2px solid #e5eaf3;border-radius:10px;padding:0.75rem 1rem;cursor:pointer;"
+                id="cu_bothLabel"
+              >
+                <input
+                  type="radio"
+                  name="cu_acctType"
+                  value="both"
+                  id="cu_both"
+                  style="accent-color:#0054a6;"
+                />
+                <div>
+                  <div
+                    style="font-size:0.875rem;font-weight:700;color:#1a1f2e;"
+                  >
+                    Savings + Checking
+                  </div>
+                  <div style="font-size:0.75rem;color:#6b7a94;">
+                    Both accounts
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div
+            style="display:grid;grid-template-columns:1fr 1fr;gap:0 1.25rem;margin-bottom:1.25rem;"
+            id="cu_balanceFields"
+          >
+            <div class="admin-field" id="cu_ckBalWrap">
+              <label class="admin-field__label" for="cu_ckBal"
+                >Opening Checking Balance ($)</label
+              ><input
+                type="number"
+                id="cu_ckBal"
+                class="admin-field__input"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                value="0.00"
+              />
+            </div>
+            <div class="admin-field" id="cu_svBalWrap">
+              <label class="admin-field__label" for="cu_svBal"
+                >Opening Savings Balance ($)</label
+              ><input
+                type="number"
+                id="cu_svBal"
+                class="admin-field__input"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                value="0.00"
+              />
+            </div>
+          </div>
+          <div
+            id="cu_globalError"
+            style="display:none;background:#fde8e8;border:1px solid #f5c6c6;border-radius:8px;padding:0.7rem 1rem;font-size:0.875rem;color:#b91c1c;margin-bottom:1rem;"
+          ></div>
+          <button
+            id="cu_submitBtn"
+            style="display:block;width:100%;background:#0054a6;color:white;border:none;border-radius:9999px;padding:1rem;font-size:1rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:background 0.15s;"
+          >
+            CREATE USER ACCOUNT
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fund / Withdraw Modal -->
+    <div id="adminFundModal">
+      <div class="admin-fund-card" id="adminFundCard">
+        <div
+          class="admin-fund-card__header admin-fund-card__header--add"
+          id="adminFundHeader"
+        >
+          <span class="admin-fund-card__title" id="adminFundTitle"
+            >Add Money</span
+          >
+          <button class="admin-fund-close" id="adminFundClose">&times;</button>
+        </div>
+        <div class="admin-fund-card__body">
+          <div class="admin-fund-acct-badge" id="adminFundAcctBadge">
+            <span
+              class="admin-fund-acct-badge__dot"
+              id="adminFundAcctDot"
+            ></span>
+            <span
+              class="admin-fund-acct-badge__name"
+              id="adminFundAcctName"
+            ></span>
+            <span
+              class="admin-fund-acct-badge__bal"
+              id="adminFundAcctBal"
+            ></span>
+          </div>
+          <label class="admin-fund-label" for="adminFundAmount"
+            >Amount (USD)</label
+          >
+          <div class="admin-fund-input-row">
+            <span class="admin-fund-input-row__prefix">$</span>
+            <input
+              type="number"
+              id="adminFundAmount"
+              class="admin-fund-input"
+              min="0.01"
+              step="0.01"
+              placeholder="0.00"
+            />
+          </div>
+          <label class="admin-fund-note-label" for="adminFundNote"
+            >Note (optional)</label
+          >
+          <textarea
+            id="adminFundNote"
+            class="admin-fund-note-input"
+            placeholder="e.g. Admin credit, correction, etc."
+          ></textarea>
+          <button
+            class="admin-fund-submit admin-fund-submit--add"
+            id="adminFundSubmit"
+          >
+            CONFIRM
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="adminDetailModal">
+      <div class="admin-detail-card">
+        <div class="admin-detail-card__header">
+          <span class="admin-detail-card__title">Deposit Request Details</span>
+          <button class="admin-detail-close" id="detailModalClose">
+            &times;
+          </button>
+        </div>
+        <div class="admin-detail-card__body" id="detailModalBody"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="adminToast">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+      <span id="adminToastText"></span>
+    </div>
+
+    <script>
+      (function () {
+
+        /* ── CREDENTIALS ── */
+        var ADMIN_USER = 'admin.com';
+        var ADMIN_PASS = 'Whip$#0011';
+
+        /* ── ENSURE KNOWN REGISTERED USERS ARE ALWAYS IN THE REGISTRY ── */
+        (function ensureKnownUsers() {
+          var knownUsers = [
+            { uid: 'Mygod11',     email: '',                      name: 'Account Holder', routing: '021000021', savings: '4001234567', checking: '4009876543' },
+            { uid: 'Pjm1955',     email: '',                      name: 'Jennifer',       routing: '021000022', savings: '4001234568', checking: '4009876544' },
+            { uid: 'lagwikula',   email: 'Lagwikula@gmail.com',   name: 'Lagwikula' },
+            { uid: 'jajaganja5',  email: 'jajaganja5@gmail.com',  name: 'Jajaganja5' },
+            { uid: 'bbchanan58',  email: 'bbchanan58@gmail.com',  name: 'Bbchanan58' },
+            { uid: 'carluvr1955', email: 'carluvr1955@gmail.com', name: 'Carluvr1955' },
+            { uid: 'jabta1970',   email: 'jabta1970@gmail.com',   name: 'Jabta1970' }
+          ];
+          var reg = [];
+          try { reg = JSON.parse(localStorage.getItem('bmo_users') || '[]'); } catch(e) {}
+          var changed = false;
+          knownUsers.forEach(function(ku) {
+            var exists = reg.some(function(r) {
+              return (r.email && ku.email && r.email.toLowerCase() === ku.email.toLowerCase()) || r.uid === ku.uid;
+            });
+            if (!exists) {
+              var prefix = 'bmo_user_' + ku.uid + '_';
+              var ckBal = 0; var svBal = 0;
+              try { ckBal = parseFloat(localStorage.getItem(prefix + 'checking_balance') || '0') || 0; } catch(e) {}
+              try { svBal = parseFloat(localStorage.getItem(prefix + 'savings_balance')  || '0') || 0; } catch(e) {}
+              try { if (localStorage.getItem(prefix + 'checking_balance') === null) localStorage.setItem(prefix + 'checking_balance', ckBal.toFixed(2)); } catch(e) {}
+              try { if (localStorage.getItem(prefix + 'savings_balance')  === null) localStorage.setItem(prefix + 'savings_balance',  svBal.toFixed(2)); } catch(e) {}
+              try { if (localStorage.getItem(prefix + 'txn_log') === null) localStorage.setItem(prefix + 'txn_log', '[]'); } catch(e) {}
+              function rndDigits(n){ var s=''; for(var i=0;i<n;i++) s+=Math.floor(Math.random()*10); return s; }
+              reg.push({ uid: ku.uid, name: ku.name, email: ku.email, phone: '', routing: ku.routing || rndDigits(9), savings: ku.savings || rndDigits(10), checking: ku.checking || rndDigits(10), registeredAt: new Date().toISOString() });
+              changed = true;
+            } else {
+              var existing = reg.find(function(r) { return (r.email && ku.email && r.email.toLowerCase() === ku.email.toLowerCase()) || r.uid === ku.uid; });
+              if (existing && !existing.email && ku.email) { existing.email = ku.email; changed = true; }
+              if (existing && !existing.uid && ku.uid) { existing.uid = ku.uid; changed = true; }
+            }
+          });
+          if (changed) { try { localStorage.setItem('bmo_users', JSON.stringify(reg)); } catch(e) {} }
+        })();
+
+        /* ── CREATE USER MODAL ── */
+        var createUserModal    = document.getElementById('adminCreateUserModal');
+        var createUserCloseBtn = document.getElementById('createUserCloseBtn');
+        var cuSubmitBtn        = document.getElementById('cu_submitBtn');
+
+        function cuUpdateBalanceVisibility() {
+          var acctType = document.querySelector('input[name="cu_acctType"]:checked');
+          var val = acctType ? acctType.value : 'savings';
+          var ckWrap = document.getElementById('cu_ckBalWrap');
+          var balFields = document.getElementById('cu_balanceFields');
+          if (ckWrap) ckWrap.style.display = (val === 'both') ? '' : 'none';
+          if (balFields) balFields.style.display = '';
+        }
+
+        function openCreateUserModal() {
+          ['cu_firstName','cu_lastName','cu_email','cu_phone','cu_userId','cu_password','cu_confirmPw','cu_ckBal','cu_svBal'].forEach(function(id) {
+            var el = document.getElementById(id); if (!el) return;
+            if (id === 'cu_ckBal' || id === 'cu_svBal') el.value = '0.00'; else el.value = '';
+          });
+          ['cu_err_firstName','cu_err_lastName','cu_err_email','cu_err_userId','cu_err_password','cu_err_confirmPw','cu_globalError'].forEach(function(id) {
+            var el = document.getElementById(id); if (el) el.style.display = 'none';
+          });
+          document.getElementById('cu_savings').checked = true;
+          cuUpdateBalanceVisibility();
+          createUserModal.style.display = 'flex';
+          document.body.style.overflow = 'hidden';
+          setTimeout(function(){ var el = document.getElementById('cu_firstName'); if (el) el.focus(); }, 80);
+        }
+
+        function closeCreateUserModal() {
+          createUserModal.style.display = 'none';
+          document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('input[name="cu_acctType"]').forEach(function(radio) { radio.addEventListener('change', cuUpdateBalanceVisibility); });
+        ['cu_savingsLabel','cu_bothLabel'].forEach(function(labelId) {
+          var el = document.getElementById(labelId);
+          if (el) el.addEventListener('click', function(){ setTimeout(cuUpdateBalanceVisibility, 10); });
+        });
+        createUserCloseBtn.addEventListener('click', closeCreateUserModal);
+        createUserModal.addEventListener('click', function(e){ if (e.target === createUserModal) closeCreateUserModal(); });
+
+        function cuVal(id){ return ((document.getElementById(id)||{}).value) || ''; }
+        function cuErr(id, show, msg) {
+          var el = document.getElementById(id); if (!el) return !show;
+          el.style.display = show ? 'block' : 'none';
+          if (show && msg) el.textContent = msg;
+          return !show;
+        }
+        function randDigits(n){ var s=''; for(var i=0;i<n;i++) s+=Math.floor(Math.random()*10); return s; }
+
+        cuSubmitBtn.addEventListener('click', function() {
+          var ok = true;
+          var firstName = cuVal('cu_firstName').trim();
+          var lastName  = cuVal('cu_lastName').trim();
+          var email     = cuVal('cu_email').trim();
+          var userId    = cuVal('cu_userId').trim();
+          var password  = cuVal('cu_password');
+          var confirmPw = cuVal('cu_confirmPw');
+          var ckBal     = parseFloat(cuVal('cu_ckBal'))  || 0;
+          var svBal     = parseFloat(cuVal('cu_svBal'))  || 0;
+          var acctType  = document.querySelector('input[name="cu_acctType"]:checked');
+          var acctVal   = acctType ? acctType.value : 'savings';
+          if (!firstName) { ok = false; cuErr('cu_err_firstName', true, 'First name is required.'); } else cuErr('cu_err_firstName', false);
+          if (!lastName)  { ok = false; cuErr('cu_err_lastName',  true, 'Last name is required.');  } else cuErr('cu_err_lastName',  false);
+          var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRe.test(email)) { ok = false; cuErr('cu_err_email', true, 'Enter a valid email address.'); } else cuErr('cu_err_email', false);
+          var uidRe = /^[a-zA-Z0-9]{6,20}$/;
+          if (!uidRe.test(userId)) { ok = false; cuErr('cu_err_userId', true, 'User ID must be 6–20 alphanumeric characters.'); } else cuErr('cu_err_userId', false);
+          if (uidRe.test(userId)) {
+            var existingReg = []; try { existingReg = JSON.parse(localStorage.getItem('bmo_users') || '[]'); } catch(e){}
+            if (existingReg.some(function(r){ return r.uid === userId; })) { ok = false; cuErr('cu_err_userId', true, 'This User ID is already taken.'); }
+          }
+          var pwRe = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
+          if (!pwRe.test(password)) { ok = false; cuErr('cu_err_password', true, 'Password must be 8+ chars with 1 uppercase and 1 number.'); } else cuErr('cu_err_password', false);
+          if (password !== confirmPw) { ok = false; cuErr('cu_err_confirmPw', true, 'Passwords do not match.'); } else cuErr('cu_err_confirmPw', false);
+          if (!ok) return;
+          try {
+            var finalCkBal = acctVal === 'both' ? ckBal : 0;
+            var finalSvBal = svBal;
+            var routingNum   = randDigits(9);
+            var savingsAcct  = randDigits(10);
+            var checkingAcct = acctVal === 'both' ? randDigits(10) : '';
+            var prefix = 'bmo_user_' + userId + '_';
+            localStorage.setItem(prefix + 'checking_balance', finalCkBal.toFixed(2));
+            localStorage.setItem(prefix + 'savings_balance',  finalSvBal.toFixed(2));
+            localStorage.setItem(prefix + 'txn_log', '[]');
+            localStorage.setItem('bmo_reg_pw_' + userId, password);
+            var record = { uid: userId, name: firstName + ' ' + lastName, email: email, phone: cuVal('cu_phone').trim(), routing: routingNum, savings: savingsAcct, checking: checkingAcct, registeredAt: new Date().toISOString() };
+            var reg = []; try { reg = JSON.parse(localStorage.getItem('bmo_users') || '[]'); } catch(re){}
+            reg = reg.filter(function(r){ return r.uid !== userId; });
+            reg.push(record);
+            localStorage.setItem('bmo_users', JSON.stringify(reg));
+            closeCreateUserModal();
+            switchTab('users');
+            showToast('User "' + userId + '" created successfully!');
+          } catch(writeErr) {
+            var ge = document.getElementById('cu_globalError');
+            if (ge) { ge.textContent = 'Failed to save user: ' + writeErr.message; ge.style.display = 'block'; }
+          }
+        });
+
+        document.getElementById('adminCreateUserBtn') && document.getElementById('adminCreateUserBtn').addEventListener('click', openCreateUserModal);
+
+        /* ── VIEW ALL EMAILS MODAL ── */
+        var viewEmailsModal = document.getElementById('adminViewEmailsModal');
+        document.getElementById('adminViewEmailsBtn').addEventListener('click', function() {
+          var allU = getAllUsers();
+          var countEl = document.getElementById('viewEmailsCount');
+          var bodyEl  = document.getElementById('viewEmailsBody');
+          if (countEl) countEl.textContent = allU.length + ' registered user' + (allU.length !== 1 ? 's' : '');
+          if (!allU.length) {
+            bodyEl.innerHTML = '<p style="color:#a0aab8;text-align:center;padding:2rem 0;font-size:0.9375rem;">No registered users found.</p>';
+          } else {
+            var html = '<div style="display:flex;flex-direction:column;gap:0.6rem;">';
+            allU.forEach(function(u) {
+              var email    = u.email || '';
+              var fullName = (u.name && u.name !== u.uid) ? u.name : '';
+              var uidLabel = u.uid || '—';
+              var hasEmail = !!email;
+              var primaryLabel = hasEmail ? email : (fullName || uidLabel);
+              var initials = (fullName || primaryLabel).charAt(0).toUpperCase();
+              var rowBg = hasEmail ? '#fafbff' : '#fffdf5';
+              var rowBorder = hasEmail ? '#e5eaf3' : '#fde68a';
+              html += '<div style="display:flex;align-items:flex-start;gap:0.85rem;border:1.5px solid ' + rowBorder + ';border-radius:10px;padding:0.85rem 1rem;background:' + rowBg + ';">' +
+                '<span style="width:38px;height:38px;border-radius:50%;background:' + (hasEmail ? '#ede9fe' : '#fef3c7') + ';color:' + (hasEmail ? '#6b21a8' : '#92400e') + ';display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;flex-shrink:0;margin-top:2px;">' + initials + '</span>' +
+                '<div style="flex:1;min-width:0;">' +
+                  '<div style="font-size:0.9375rem;font-weight:700;color:' + (hasEmail ? '#1a1f2e' : '#92400e') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + primaryLabel + '">' + primaryLabel + '</div>' +
+                  (fullName ? '<div style="font-size:0.8125rem;font-weight:600;color:#374151;margin-top:0.15rem;">' + fullName + '</div>' : '') +
+                  '<div style="margin-top:0.2rem;"><span style="display:inline-block;font-size:0.7rem;font-weight:700;letter-spacing:0.05em;font-family:monospace;background:#f0f4fa;border:1px solid #d0d9e8;border-radius:4px;padding:1px 6px;color:#0054a6;">ID: ' + uidLabel + '</span></div>' +
+                '</div>' +
+                (hasEmail ? '<button data-copy-email="' + email + '" style="background:#ede9fe;border:none;border-radius:6px;padding:0.35rem 0.65rem;cursor:pointer;color:#6b21a8;font-size:0.75rem;font-weight:700;font-family:inherit;flex-shrink:0;align-self:flex-start;">COPY</button>' : '<span style="font-size:0.7rem;color:#a0aab8;font-style:italic;flex-shrink:0;align-self:flex-start;">No email</span>') +
+                '</div>';
+            });
+            html += '</div>';
+            bodyEl.innerHTML = html;
+            bodyEl.querySelectorAll('[data-copy-email]').forEach(function(btn) {
+              btn.addEventListener('click', function() {
+                var em = btn.getAttribute('data-copy-email');
+                navigator.clipboard.writeText(em).then(function() {
+                  btn.textContent = '✓ COPIED'; btn.style.background = '#d1fae5'; btn.style.color = '#065f46';
+                  setTimeout(function(){ btn.textContent = 'COPY'; btn.style.background = '#ede9fe'; btn.style.color = '#6b21a8'; }, 1800);
+                }).catch(function() { showToast('Copy failed — please select the email manually.'); });
+              });
+            });
+          }
+          document.getElementById('copyAllEmailsBtn').onclick = function() {
+            var allEmails = allU.map(function(u){ return u.email; }).filter(Boolean);
+            if (!allEmails.length) { showToast('No emails to copy.'); return; }
+            navigator.clipboard.writeText(allEmails.join('\n')).then(function() { showToast('All ' + allEmails.length + ' emails copied to clipboard!'); }).catch(function() { showToast('Copy failed.'); });
+          };
+          viewEmailsModal.style.display = 'flex';
+          document.body.style.overflow = 'hidden';
+        });
+        document.getElementById('viewEmailsCloseBtn').addEventListener('click', function() { viewEmailsModal.style.display = 'none'; document.body.style.overflow = ''; });
+        viewEmailsModal.addEventListener('click', function(e) { if (e.target === viewEmailsModal) { viewEmailsModal.style.display = 'none'; document.body.style.overflow = ''; } });
+
+        /* ── STATE ── */
+        var currentFilter = 'all';
+        var deposits = [];
+        var currentPage = 'deposits';
+        var fundAcctKey = '';
+        var fundMode    = '';
+
+        /* ── DOM refs ── */
+        var loginScreen    = document.getElementById('adminLoginScreen');
+        var dashboard      = document.getElementById('adminDashboard');
+        var loginForm      = document.getElementById('adminLoginForm');
+        var loginError     = document.getElementById('adminLoginError');
+        var logoutBtn      = document.getElementById('adminLogoutBtn');
+        var refreshBtn     = document.getElementById('adminRefreshBtn');
+        var filterGroup    = document.getElementById('adminFilterGroup');
+        var tableWrap      = document.getElementById('adminTableWrap');
+        var lightbox       = document.getElementById('adminLightbox');
+        var lightboxImg    = document.getElementById('lightboxImg');
+        var lightboxClose  = document.getElementById('lightboxClose');
+        var detailModal    = document.getElementById('adminDetailModal');
+        var detailClose    = document.getElementById('detailModalClose');
+        var detailBody     = document.getElementById('detailModalBody');
+        var toastEl        = document.getElementById('adminToast');
+        var toastText      = document.getElementById('adminToastText');
+        var lastRefreshEl  = document.getElementById('adminLastRefresh');
+        var tabDepositsBtn    = document.getElementById('tabDeposits');
+        var tabUsersBtn       = document.getElementById('tabUsers');
+        var depositsPage      = document.getElementById('adminDepositsPage');
+        var usersPage         = document.getElementById('adminUsersPage');
+        var usersWrap         = document.getElementById('adminUsersWrap');
+        var usersRefreshBtn   = document.getElementById('adminUsersRefreshBtn');
+        var fundModal      = document.getElementById('adminFundModal');
+        var fundHeader     = document.getElementById('adminFundHeader');
+        var fundTitle      = document.getElementById('adminFundTitle');
+        var fundAcctDot    = document.getElementById('adminFundAcctDot');
+        var fundAcctName   = document.getElementById('adminFundAcctName');
+        var fundAcctBal    = document.getElementById('adminFundAcctBal');
+        var fundAmountEl   = document.getElementById('adminFundAmount');
+        var fundNoteEl     = document.getElementById('adminFundNote');
+        var fundSubmitBtn  = document.getElementById('adminFundSubmit');
+        var fundCloseBtn   = document.getElementById('adminFundClose');
+
+        /* ── ADD MONEY WIZARD ── */
+        var amStep = 1;
+        var amSelectedAcct = '';
+        var amAmount = 0;
+        var amDescription = '';
+        var amDate = '';
+        var addMoneyModal  = document.getElementById('adminAddMoneyModal');
+        var addMoneyClose  = document.getElementById('adminAddMoneyClose');
+        var amWizardBody   = document.getElementById('amWizardBody');
+        var amWizardStepLabel = document.getElementById('amWizardStepLabel');
+        var amAddMoneyBtn  = document.getElementById('adminAddMoneyBtn');
+        var amStepMeta = [
+          { label: 'Step 1 of 4 — Select Account' },
+          { label: 'Step 2 of 4 — Enter Amount' },
+          { label: 'Step 3 of 4 — Description & Date' },
+          { label: 'Step 4 of 4 — Review & Confirm' }
+        ];
+
+        function amUpdateStepIndicator(step) {
+          amWizardStepLabel.textContent = amStepMeta[step - 1].label;
+          for (var s = 1; s <= 4; s++) {
+            var dot = document.getElementById('amDot' + s);
+            var lbl = document.getElementById('amLabel' + s);
+            if (!dot) continue;
+            dot.classList.remove('active','done');
+            lbl.classList.remove('active','done');
+            if (s < step)       { dot.classList.add('done');   lbl.classList.add('done');   dot.textContent = '✓'; }
+            else if (s === step) { dot.classList.add('active'); lbl.classList.add('active'); dot.textContent = String(s); }
+            else { dot.textContent = String(s); }
+            if (s < 4) { var line = document.getElementById('amLine' + s); if (line) line.classList.toggle('done', s < step); }
+          }
+        }
+
+        function amRenderStep(step) {
+          amStep = step;
+          amUpdateStepIndicator(step);
+          var allU = getAllUsers();
+          var totalCkBal = 0; var totalSvBal = 0;
+          allU.forEach(function(u){ totalCkBal += u.checkingBal; totalSvBal += u.savingsBal; });
+
+          if (step === 1) {
+            var n = allU.length;
+            var accounts = [
+              { key: 'checking', label: 'Smart Advantage Checking', color: '#0054a6', totalBal: totalCkBal },
+              { key: 'savings',  label: 'Savings Account',          color: '#00a651', totalBal: totalSvBal }
+            ];
+            var optHtml = '';
+            accounts.forEach(function(a) {
+              var sel = amSelectedAcct === a.key;
+              optHtml += '<button class="admin-acct-option' + (sel ? ' selected' : '') + '" data-acct="' + a.key + '">' +
+                '<span class="admin-acct-option__dot" style="background:' + a.color + ';"></span>' +
+                '<div class="admin-acct-option__info"><span class="admin-acct-option__name">' + a.label + '</span><span class="admin-acct-option__num">Credits all ' + n + ' user' + (n!==1?'s':'') + ' &bull; Total: $' + a.totalBal.toFixed(2) + '</span></div>' +
+                '<span class="admin-acct-option__check">' + (sel ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '') + '</span>' +
+                '</button>';
+            });
+            if (!n) optHtml = '<p style="color:#a0aab8;font-size:0.9375rem;text-align:center;padding:1.5rem 0;">No registered users found. Create a user first.</p>';
+            amWizardBody.innerHTML = '<p style="font-size:0.875rem;color:#6b7a94;margin:0 0 1rem;">Choose which account type to credit across <b>all ' + n + ' registered user' + (n!==1?'s':'') + '</b>:</p><div class="admin-acct-options">' + optHtml + '</div><div class="admin-am-nav" style="margin-top:1.5rem;"><button class="admin-am-next" id="amNext1">NEXT — Enter Amount</button></div>';
+            amWizardBody.querySelectorAll('[data-acct]').forEach(function(btn) { btn.addEventListener('click', function() { amSelectedAcct = btn.getAttribute('data-acct'); amRenderStep(1); }); });
+            document.getElementById('amNext1').addEventListener('click', function() {
+              if (!amSelectedAcct) { showToast('Please select an account type.'); return; }
+              if (!allU.length) { showToast('No registered users found.'); return; }
+              amRenderStep(2);
+            });
+          } else if (step === 2) {
+            var acctLabel2 = amSelectedAcct === 'checking' ? 'Smart Advantage Checking' : 'Savings Account';
+            var acctColor2 = amSelectedAcct === 'checking' ? '#0054a6' : '#00a651';
+            var totalBal2  = amSelectedAcct === 'checking' ? totalCkBal : totalSvBal;
+            var displayAmt = amAmount > 0 ? amAmount.toFixed(2) : '';
+            amWizardBody.innerHTML =
+              '<div style="text-align:center;margin-bottom:0.5rem;"><div class="admin-am-acct-pill" style="display:inline-flex;"><span class="admin-am-acct-pill__dot" style="background:' + acctColor2 + ';"></span><span class="admin-am-acct-pill__name">' + acctLabel2 + '</span><span class="admin-am-acct-pill__bal">Total: $' + totalBal2.toFixed(2) + '</span></div></div>' +
+              '<div class="admin-am-amount-display"><div class="admin-am-amount-input-wrap"><span class="admin-am-amount-display__prefix">$</span><input type="number" id="amAmountInput" class="admin-am-amount-big" min="0.01" step="0.01" placeholder="0.00" value="' + displayAmt + '" /></div><div style="margin-top:0.6rem;font-size:0.8125rem;color:#a0aab8;">Each user will receive this exact amount</div></div>' +
+              '<div class="admin-am-nav"><button class="admin-am-back" id="amBack2">Back</button><button class="admin-am-next" id="amNext2">NEXT — Description</button></div>';
+            setTimeout(function(){ var el = document.getElementById('amAmountInput'); if(el) el.focus(); }, 60);
+            document.getElementById('amBack2').addEventListener('click', function() { amRenderStep(1); });
+            document.getElementById('amNext2').addEventListener('click', function() {
+              var val = parseFloat(document.getElementById('amAmountInput').value);
+              if (!val || isNaN(val) || val <= 0) { showToast('Please enter a valid amount greater than $0.'); return; }
+              amAmount = val; amRenderStep(3);
+            });
+          } else if (step === 3) {
+            var today = new Date().toISOString().split('T')[0];
+            var dateVal = amDate || today;
+            amWizardBody.innerHTML =
+              '<div class="admin-am-field"><label class="admin-am-label" for="amDescInput">Description</label><textarea id="amDescInput" class="admin-am-textarea" placeholder="e.g. Admin credit, account correction...">' + (amDescription || '') + '</textarea></div>' +
+              '<div class="admin-am-field"><label class="admin-am-label" for="amDateInput">Effective Date</label><input type="date" id="amDateInput" class="admin-am-input" value="' + dateVal + '" /></div>' +
+              '<div class="admin-am-nav"><button class="admin-am-back" id="amBack3">Back</button><button class="admin-am-next" id="amNext3">NEXT — Review</button></div>';
+            document.getElementById('amBack3').addEventListener('click', function() { amRenderStep(2); });
+            document.getElementById('amNext3').addEventListener('click', function() {
+              var desc = document.getElementById('amDescInput').value.trim();
+              var dt   = document.getElementById('amDateInput').value;
+              if (!dt) { showToast('Please select an effective date.'); return; }
+              amDescription = desc; amDate = dt; amRenderStep(4);
+            });
+          } else if (step === 4) {
+            var acctLbl4 = amSelectedAcct === 'checking' ? 'Smart Advantage Checking' : 'Savings Account';
+            var acctClr4 = amSelectedAcct === 'checking' ? '#0054a6' : '#00a651';
+            var totalCur = amSelectedAcct === 'checking' ? totalCkBal : totalSvBal;
+            var fmtDate2 = (function(ds) {
+              var parts = ds.split('-');
+              var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+              return months[parseInt(parts[1],10)-1] + ' ' + parseInt(parts[2],10) + ', ' + parts[0];
+            })(amDate);
+            amWizardBody.innerHTML =
+              '<p style="font-size:0.875rem;color:#6b7a94;margin:0 0 1rem;">Please confirm — this will credit <b>' + allU.length + ' user' + (allU.length!==1?'s':'') + '</b>:</p>' +
+              '<div class="admin-am-review-rows">' +
+                '<div class="admin-am-review-row"><span class="admin-am-review-label">Account Type</span><span class="admin-am-review-value" style="display:flex;align-items:center;gap:0.5rem;"><span style="width:10px;height:10px;border-radius:50%;background:' + acctClr4 + ';display:inline-block;"></span>' + acctLbl4 + '</span></div>' +
+                '<div class="admin-am-review-row"><span class="admin-am-review-label">Users Affected</span><span class="admin-am-review-value">' + allU.length + ' registered user' + (allU.length!==1?'s':'') + '</span></div>' +
+                '<div class="admin-am-review-row"><span class="admin-am-review-label">Amount Per User</span><span class="admin-am-review-value" style="color:#00a651;font-size:1.125rem;">+$' + amAmount.toFixed(2) + '</span></div>' +
+                '<div class="admin-am-review-row"><span class="admin-am-review-label">Total Credited</span><span class="admin-am-review-value" style="color:#00a651;">+$' + (amAmount * allU.length).toFixed(2) + '</span></div>' +
+                (amDescription ? '<div class="admin-am-review-row"><span class="admin-am-review-label">Description</span><span class="admin-am-review-value" style="font-weight:500;color:#6b7a94;">' + amDescription + '</span></div>' : '') +
+                '<div class="admin-am-review-row"><span class="admin-am-review-label">Effective Date</span><span class="admin-am-review-value">' + fmtDate2 + '</span></div>' +
+              '</div>' +
+              '<div class="admin-am-nav"><button class="admin-am-back" id="amBack4">Back</button><button class="admin-am-next admin-am-next--confirm" id="amConfirm">&#10003; CONFIRM &amp; ADD MONEY</button></div>';
+            document.getElementById('amBack4').addEventListener('click', function() { amRenderStep(3); });
+            document.getElementById('amConfirm').addEventListener('click', function() {
+              var allUFinal = getAllUsers();
+              var acctLblLog = amSelectedAcct === 'checking' ? 'Smart Advantage Checking' : 'Savings Account';
+              var txDate = new Date(amDate + 'T12:00:00').toISOString();
+              allUFinal.forEach(function(user) {
+                var currentBalance = amSelectedAcct === 'checking' ? user.checkingBal : user.savingsBal;
+                var finalBal = currentBalance + amAmount;
+                var txnEntryWiz = { type: 'add', acctKey: amSelectedAcct, acctLabel: acctLblLog, amount: amAmount, balBefore: currentBalance, balAfter: finalBal, note: amDescription || 'Admin credit', date: txDate, by: 'admin.com' };
+                saveBalance(amSelectedAcct, finalBal, user._prefix, user.uid, txnEntryWiz);
+                var log = (user.txnLog || []).slice(); log.unshift(txnEntryWiz);
+                saveTxnLog(log, user._prefix);
+              });
+              closeAddMoneyModal();
+              renderUsersPage();
+              showToast('+$' + amAmount.toFixed(2) + ' credited to ' + acctLblLog + ' for all ' + allUFinal.length + ' user' + (allUFinal.length!==1?'s':'') + '.');
+            });
+          }
+        }
+
+        function openAddMoneyModal() {
+          var allU = getAllUsers();
+          if (!allU.length) { showToast('No registered users found. Create a user first.'); return; }
+          amStep = 1;
+          amSelectedAcct = allU.some(function(u){ return !!u.checking; }) ? 'checking' : 'savings';
+          amAmount = 0; amDescription = ''; amDate = '';
+          amRenderStep(1);
+          addMoneyModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddMoneyModal() {
+          addMoneyModal.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+
+        addMoneyClose.addEventListener('click', closeAddMoneyModal);
+        addMoneyModal.addEventListener('click', function(e) { if (e.target === addMoneyModal) closeAddMoneyModal(); });
+        amAddMoneyBtn.addEventListener('click', openAddMoneyModal);
+
+        /* ── TRANSFER REQUESTS ── */
+        var tabTransfersBtn    = document.getElementById('tabTransfers');
+        var adminTransfersPage = document.getElementById('adminTransfersPage');
+        var trCurrentFilter    = 'all';
+
+        function loadTransferRequests() {
+          try { return JSON.parse(localStorage.getItem('bmo_transfer_requests') || '[]'); } catch(e) { return []; }
+        }
+        function saveTransferRequests(arr) {
+          try { localStorage.setItem('bmo_transfer_requests', JSON.stringify(arr)); } catch(e) {}
+        }
+
+        function updateTransferBadge(arr) {
+          var pending = arr.filter(function(r){ return r.status === 'Pending'; }).length;
+          var badge = document.getElementById('transferRequestBadge');
+          if (!badge) return;
+          if (pending > 0) { badge.style.display = ''; badge.textContent = pending; }
+          else { badge.style.display = 'none'; }
+        }
+
+        function updateTransferStats(arr) {
+          var total    = arr.length;
+          var pending  = arr.filter(function(r){ return r.status === 'Pending';  }).length;
+          var approved = arr.filter(function(r){ return r.status === 'Approved'; }).length;
+          var rejected = arr.filter(function(r){ return r.status === 'Rejected'; }).length;
+          var ts = document.getElementById('trStatTotal');    if (ts) ts.textContent = total;
+          var ps = document.getElementById('trStatPending');  if (ps) ps.textContent = pending;
+          var as2 = document.getElementById('trStatApproved'); if (as2) as2.textContent = approved;
+          var rs = document.getElementById('trStatRejected'); if (rs) rs.textContent = rejected;
+          var sub = document.getElementById('transfersSubtitle');
+          if (sub) sub.textContent = total + ' total transfer request' + (total!==1?'s':'') + ' — ' + pending + ' pending approval.';
+        }
+
+        function renderTransferTable(arr) {
+          var trTableWrap   = document.getElementById('trTableWrap');
+          var trLastRefresh = document.getElementById('trLastRefresh');
+          if (!trTableWrap) return;
+          var filtered = trCurrentFilter === 'all' ? arr : arr.filter(function(r){ return r.status === trCurrentFilter; });
+          if (!filtered.length) {
+            trTableWrap.innerHTML = '<div class="admin-empty"><div class="admin-empty__icon"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#c0cad8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div><p class="admin-empty__text">' + (trCurrentFilter === 'all' ? 'No transfer requests yet' : 'No ' + trCurrentFilter.toLowerCase() + ' transfers') + '</p><p class="admin-empty__sub">Transfer requests from customers will appear here.</p></div>';
+            return;
+          }
+          var html = '<table class="admin-table"><thead><tr><th>#</th><th>Date &amp; Time</th><th>User</th><th>From Account</th><th>To Account</th><th>Amount</th><th>Transfer Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+          filtered.forEach(function(req) {
+            var isPending = req.status === 'Pending';
+            var statusCls = req.status === 'Pending' ? 'pending' : req.status === 'Approved' ? 'approved' : 'rejected';
+            var statusDot = req.status === 'Pending' ? '&#9203;' : req.status === 'Approved' ? '&#10003;' : '&#10005;';
+            var badge = '<span class="admin-status-badge admin-status-badge--' + statusCls + '">' + statusDot + ' ' + req.status + '</span>';
+            html += '<tr>' +
+              '<td style="color:#a0aab8;font-size:0.8125rem;">TR-' + String(req.id).slice(-6) + '</td>' +
+              '<td style="font-size:0.8125rem;">' + fmtDate(req.date) + '</td>' +
+              '<td style="font-size:0.875rem;font-weight:600;">' + (req.uid || '&#8212;') + '</td>' +
+              '<td style="font-size:0.875rem;">' + (req.fromLabel || '&#8212;') + '</td>' +
+              '<td style="font-size:0.875rem;">' + (req.toLabel || '&#8212;') + '</td>' +
+              '<td style="font-weight:700;font-size:1.0625rem;color:#0054a6;">$' + parseFloat(req.amount).toFixed(2) + '</td>' +
+              '<td style="font-size:0.875rem;">' + (req.transferDate || '&#8212;') + '</td>' +
+              '<td>' + badge + '</td>' +
+              '<td><div class="admin-action-group">' +
+                '<button class="admin-action-btn admin-action-btn--approve" data-traction="approve" data-trid="' + req.id + '"' + (!isPending ? ' disabled' : '') + '>Approve</button>' +
+                '<button class="admin-action-btn admin-action-btn--reject"  data-traction="reject"  data-trid="' + req.id + '"' + (!isPending ? ' disabled' : '') + '>Decline</button>' +
+              '</div></td>' +
+            '</tr>';
+          });
+          html += '</tbody></table>';
+          trTableWrap.innerHTML = html;
+          trTableWrap.querySelectorAll('[data-traction]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              var action = btn.getAttribute('data-traction');
+              var id     = parseInt(btn.getAttribute('data-trid'), 10);
+              changeTransferStatus(id, action === 'approve' ? 'Approved' : 'Rejected');
+            });
+          });
+          if (trLastRefresh) {
+            var now = new Date();
+            var hh = now.getHours(), mm = now.getMinutes(), ss = now.getSeconds();
+            var ampm = hh >= 12 ? 'PM' : 'AM'; hh = hh % 12 || 12;
+            var mmsz = mm < 10 ? '0'+mm : ''+mm; var sssz = ss < 10 ? '0'+ss : ''+ss;
+            trLastRefresh.textContent = 'Last refreshed: ' + hh + ':' + mmsz + ':' + sssz + ' ' + ampm;
+          }
+        }
+
+        function changeTransferStatus(id, newStatus) {
+          var arr = loadTransferRequests();
+          var req = arr.find(function(r){ return r.id === id; });
+          if (!req) return;
+          req.status = newStatus;
+          req.reviewedAt = new Date().toISOString();
+          if (newStatus === 'Approved') {
+            var allU = getAllUsers();
+            var targetUser = allU.find(function(u){ return u.uid === req.uid; });
+            if (targetUser) {
+              var acctKey    = req.fromAcctKey || 'checking';
+              var currentBal = acctKey === 'checking' ? targetUser.checkingBal : targetUser.savingsBal;
+              var newBal     = Math.max(0, currentBal - req.amount);
+              var txnEntry   = { type: 'subtract', acctKey: acctKey, acctLabel: req.fromLabel || (acctKey === 'checking' ? 'Smart Advantage Checking' : 'Savings Account'), amount: req.amount, balBefore: currentBal, balAfter: newBal, note: 'Transfer to ' + (req.toLabel || 'external account') + ' (Ref: TR-' + String(req.id).slice(-6) + ')', date: new Date().toISOString(), by: 'admin.com' };
+              saveBalance(acctKey, newBal, targetUser._prefix, targetUser.uid, txnEntry);
+              var log = (targetUser.txnLog || []).slice(); log.unshift(txnEntry);
+              saveTxnLog(log, targetUser._prefix);
+              showToast('Transfer approved — $' + parseFloat(req.amount).toFixed(2) + ' debited from ' + targetUser.uid + '\'s ' + acctKey + ' account.');
+            } else {
+              showToast('Transfer approved (user not found — balance unchanged).');
+            }
+          } else {
+            showToast('Transfer request declined.');
+          }
+          saveTransferRequests(arr);
+          loadAndRenderTransfers();
+        }
+
+        function loadAndRenderTransfers() {
+          var arr = loadTransferRequests();
+          updateTransferStats(arr);
+          updateTransferBadge(arr);
+          renderTransferTable(arr);
+        }
+
+        document.getElementById('transfersRefreshBtn').addEventListener('click', function() { loadAndRenderTransfers(); showToast('Transfer data refreshed.'); });
+        document.getElementById('trFilterGroup').addEventListener('click', function(e) {
+          var pill = e.target.closest('[data-trfilter]'); if (!pill) return;
+          trCurrentFilter = pill.getAttribute('data-trfilter');
+          document.querySelectorAll('#trFilterGroup .admin-filter-pill').forEach(function(p) {
+            var f = p.getAttribute('data-trfilter');
+            p.classList.remove('admin-filter-pill--active','admin-filter-pill--pending','admin-filter-pill--approved','admin-filter-pill--rejected');
+            if (f === trCurrentFilter) {
+              p.classList.add('admin-filter-pill--active');
+              if (f === 'Pending')  p.classList.add('admin-filter-pill--pending');
+              if (f === 'Approved') p.classList.add('admin-filter-pill--approved');
+              if (f === 'Rejected') p.classList.add('admin-filter-pill--rejected');
+            }
+          });
+          renderTransferTable(loadTransferRequests());
+        });
+
+        /* ── ADD CASH PAGE ── */
+        var tabAddCashBtn   = document.getElementById('tabAddCash');
+        var addCashPage     = document.getElementById('adminAddCashPage');
+        var addCashSelected = 'checking';
+        var addCashTargetMode = 'all';
+        var addCashTargetUid  = '';
+        var addCashDateSelected = 'today';
+
+        function renderAddCashPage() {
+          var acctListEl = document.getElementById('addCashAcctList');
+          var addCashLog = document.getElementById('addCashLog');
+          if (!acctListEl) return;
+          var allUsers = getAllUsers();
+          /* Target mode toggle */
+          var targetHtml =
+            '<div style="display:flex;gap:0;border:2px solid #e5eaf3;border-radius:10px;overflow:hidden;margin-bottom:1.1rem;">' +
+              '<button data-target-mode="all" style="flex:1;padding:0.75rem 0.5rem;border:none;font-family:inherit;font-size:0.9375rem;font-weight:700;letter-spacing:0.04em;cursor:pointer;transition:all 0.15s;background:' + (addCashTargetMode==='all'?'#0054a6':'white') + ';color:' + (addCashTargetMode==='all'?'white':'#6b7a94') + ';">All Users (' + allUsers.length + ')</button>' +
+              '<button data-target-mode="individual" style="flex:1;padding:0.75rem 0.5rem;border:none;border-left:2px solid #e5eaf3;font-family:inherit;font-size:0.9375rem;font-weight:700;letter-spacing:0.04em;cursor:pointer;transition:all 0.15s;background:' + (addCashTargetMode==='individual'?'#0054a6':'white') + ';color:' + (addCashTargetMode==='individual'?'white':'#6b7a94') + ';">Individual</button>' +
+            '</div>';
+          var userPickerHtml = '';
+          if (addCashTargetMode === 'individual') {
+            if (!allUsers.length) {
+              userPickerHtml = '<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:0.75rem 1rem;font-size:0.875rem;color:#856404;margin-bottom:0.75rem;">No registered users found.</div>';
+            } else {
+              if (!addCashTargetUid || !allUsers.find(function(u){ return u.uid === addCashTargetUid; })) addCashTargetUid = allUsers[0].uid || '';
+              userPickerHtml = '<div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.75rem;">';
+              allUsers.forEach(function(u) {
+                var sel = addCashTargetUid === u.uid;
+                var initials = (u.name || u.uid || '?').charAt(0).toUpperCase();
+                userPickerHtml += '<button data-user-uid="' + u.uid + '" style="display:flex;align-items:center;gap:0.85rem;border:2px solid ' + (sel?'#0054a6':'#e5eaf3') + ';border-radius:10px;padding:0.85rem 1rem;cursor:pointer;background:' + (sel?'#eef5ff':'white') + ';font-family:inherit;text-align:left;width:100%;transition:all 0.15s;">' +
+                  '<span style="width:40px;height:40px;border-radius:50%;background:' + (sel?'#0054a6':'#e8f0fb') + ';color:' + (sel?'white':'#0054a6') + ';display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;flex-shrink:0;">' + initials + '</span>' +
+                  '<div style="flex:1;"><div style="font-size:0.9375rem;font-weight:700;color:#1a1f2e;">' + (u.email || u.name || u.uid || 'Unknown') + '</div><div style="font-size:0.8125rem;color:#6b7a94;">ID: ' + (u.uid || '—') + '</div><div style="font-size:0.8125rem;color:#6b7a94;margin-top:0.1rem;">Checking: $' + (u.checkingBal||0).toFixed(2) + ' &bull; Savings: $' + (u.savingsBal||0).toFixed(2) + '</div></div>' +
+                  '<span style="width:20px;height:20px;border-radius:50%;border:2px solid ' + (sel?'#0054a6':'#d0d9e8') + ';background:' + (sel?'#0054a6':'white') + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + (sel?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':'') + '</span>' +
+                '</button>';
+              });
+              userPickerHtml += '</div>';
+            }
+          }
+          var accounts = [
+            { key: 'checking', label: 'Checking Account', color: '#0054a6', bgSel: '#eef5ff' },
+            { key: 'savings',  label: 'Savings Account',  color: '#00a651', bgSel: '#edfbf3' }
+          ];
+          var acctHtml = '<div style="display:flex;flex-direction:column;gap:0.6rem;">';
+          accounts.forEach(function(a) {
+            var sel = addCashSelected === a.key;
+            var balToShow = 0;
+            if (addCashTargetMode === 'individual' && addCashTargetUid) {
+              var tUser = allUsers.find(function(u){ return u.uid === addCashTargetUid; });
+              if (tUser) balToShow = a.key === 'checking' ? tUser.checkingBal : tUser.savingsBal;
+            } else {
+              allUsers.forEach(function(u){ balToShow += (a.key === 'checking' ? u.checkingBal : u.savingsBal); });
+            }
+            var subLabel = addCashTargetMode === 'all' ? 'Credits all ' + allUsers.length + ' user' + (allUsers.length!==1?'s':'') + ' (total: $' + balToShow.toFixed(2) + ')' : 'Current balance: $' + balToShow.toFixed(2);
+            acctHtml += '<button data-cashacct="' + a.key + '" style="display:flex;align-items:center;gap:1rem;border:2px solid ' + (sel?a.color:'#e5eaf3') + ';border-radius:12px;padding:0.9rem 1.1rem;cursor:pointer;background:' + (sel?a.bgSel:'white') + ';font-family:inherit;text-align:left;width:100%;transition:all 0.15s;">' +
+              '<span style="width:36px;height:36px;border-radius:50%;background:' + (a.key==='checking'?'#e8f0fb':'#e6f9ee') + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;color:' + a.color + ';">' +
+                (a.key==='checking' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><circle cx="12" cy="15" r="2"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/></svg>') +
+              '</span>' +
+              '<div style="flex:1;"><div style="font-size:1rem;font-weight:700;color:#1a1f2e;">' + a.label + '</div><div style="font-size:0.8125rem;color:#6b7a94;margin-top:0.1rem;">' + subLabel + '</div></div>' +
+              '<span style="width:22px;height:22px;border-radius:50%;border:2px solid ' + (sel?a.color:'#d0d9e8') + ';background:' + (sel?a.color:'white') + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + (sel?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':'') + '</span>' +
+            '</button>';
+          });
+          acctHtml += '</div>';
+          acctListEl.innerHTML = targetHtml + userPickerHtml + acctHtml;
+          acctListEl.querySelectorAll('[data-target-mode]').forEach(function(btn) { btn.addEventListener('click', function() { addCashTargetMode = btn.getAttribute('data-target-mode'); renderAddCashPage(); }); });
+          acctListEl.querySelectorAll('[data-user-uid]').forEach(function(btn) { btn.addEventListener('click', function() { addCashTargetUid = btn.getAttribute('data-user-uid'); renderAddCashPage(); }); });
+          acctListEl.querySelectorAll('[data-cashacct]').forEach(function(btn) { btn.addEventListener('click', function() { addCashSelected = btn.getAttribute('data-cashacct'); renderAddCashPage(); var amtEl = document.getElementById('addCashAmount'); if (amtEl) { amtEl.focus(); updateAddCashPreview(); } }); });
+          /* Date options */
+          var dateListEl = document.getElementById('addCashDateList');
+          if (dateListEl) {
+            var now = new Date();
+            var todayStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            var yest = new Date(now); yest.setDate(yest.getDate() - 1);
+            var yesterdayStr = yest.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            var bizDay = new Date(now); bizDay.setDate(bizDay.getDate() - 1);
+            while (bizDay.getDay() === 0 || bizDay.getDay() === 6) { bizDay.setDate(bizDay.getDate() - 1); }
+            var bizDayStr = bizDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            var dateOptions = [
+              { key: 'today',    icon: '📅', title: 'Today',             sub: todayStr },
+              { key: 'yesterday',icon: '🗓️', title: 'Yesterday',         sub: yesterdayStr },
+              { key: 'business', icon: '🏦', title: 'Last Business Day', sub: bizDayStr },
+              { key: 'custom',   icon: '✏️', title: 'Custom Date',       sub: 'Pick a date' }
+            ];
+            var dhtml = '';
+            dateOptions.forEach(function(opt) {
+              var sel = addCashDateSelected === opt.key;
+              dhtml += '<button data-dateopt="' + opt.key + '" style="display:flex;flex-direction:column;align-items:flex-start;gap:0.25rem;border:2px solid ' + (sel?'#0054a6':'#e5eaf3') + ';border-radius:12px;padding:0.85rem 1rem;cursor:pointer;background:' + (sel?'#eef5ff':'white') + ';font-family:inherit;text-align:left;width:100%;transition:all 0.15s;">' +
+                '<span style="font-size:1.1rem;line-height:1;">' + opt.icon + '</span>' +
+                '<span style="font-size:0.9rem;font-weight:700;color:' + (sel?'#0054a6':'#1a1f2e') + ';margin-top:0.15rem;">' + opt.title + '</span>' +
+                '<span style="font-size:0.75rem;color:#6b7a94;">' + opt.sub + '</span>' +
+              '</button>';
+            });
+            if (addCashDateSelected === 'custom') {
+              var t2 = new Date(); var mo2 = t2.getMonth()+1; var d2 = t2.getDate();
+              var customVal2 = t2.getFullYear() + '-' + (mo2<10?'0'+mo2:mo2) + '-' + (d2<10?'0'+d2:d2);
+              dhtml += '<div style="grid-column:1/-1;margin-top:0.25rem;"><input type="date" id="addCashCustomDate" value="' + customVal2 + '" style="width:100%;border:2px solid #0054a6;border-radius:10px;padding:0.7rem 0.9rem;font-size:0.9375rem;font-family:inherit;color:#1a1f2e;outline:none;box-sizing:border-box;background:white;" /></div>';
+            }
+            dateListEl.innerHTML = dhtml;
+            dateListEl.querySelectorAll('[data-dateopt]').forEach(function(btn) { btn.addEventListener('click', function() { addCashDateSelected = btn.getAttribute('data-dateopt'); renderAddCashPage(); }); });
+          }
+          updateAddCashPreview();
+          if (!addCashLog) return;
+          var globalLog = []; try { globalLog = JSON.parse(localStorage.getItem('bmo_admin_txn_log') || '[]'); } catch(e2) {}
+          var txnLog = globalLog.filter(function(t){ return t.type === 'add'; }).slice(0, 8);
+          if (txnLog.length) {
+            var logHtml = '';
+            txnLog.forEach(function(txn) {
+              var dtStr = new Date(txn.date).toLocaleString();
+              logHtml += '<div class="admin-txn-row"><span class="admin-txn-row__icon admin-txn-row__icon--add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00a651" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><div class="admin-txn-row__info"><div class="admin-txn-row__note">' + (txn.note || 'Cash addition') + '</div><div class="admin-txn-row__meta">' + (txn.acctLabel||txn.acctKey||'') + (txn.by?' &bull; by '+txn.by:'') + ' &bull; ' + dtStr + '</div></div><span class="admin-txn-row__amount admin-txn-row__amount--add">+$' + parseFloat(txn.amount).toFixed(2) + '</span></div>';
+            });
+            addCashLog.innerHTML = logHtml;
+          } else {
+            addCashLog.innerHTML = '<div style="padding:1.25rem 1.5rem;color:#a0aab8;font-size:0.875rem;font-style:italic;">No cash additions yet.</div>';
+          }
+        }
+
+        function updateAddCashPreview() {
+          var el = document.getElementById('addCashBalPreview');
+          var amtEl = document.getElementById('addCashAmount');
+          if (!el || !amtEl) return;
+          var amt = parseFloat(amtEl.value) || 0;
+          if (addCashTargetMode === 'all') {
+            var allUsers = getAllUsers();
+            var n = allUsers.length;
+            if (amt > 0) { el.innerHTML = 'Will add <b style="color:#00a651;">+$' + amt.toFixed(2) + '</b> to <b>' + n + ' user' + (n!==1?'s':'') + '</b>&#39; ' + addCashSelected + ' account' + (n!==1?'s':'') + '.'; }
+            else { el.textContent = 'Will credit all ' + n + ' registered user' + (n!==1?'s':'') + '.'; }
+          } else {
+            if (!addCashTargetUid) { el.textContent = 'Select a user above.'; return; }
+            var tU = getAllUsers().find(function(u){ return u.uid === addCashTargetUid; });
+            if (!tU) { el.textContent = 'User not found.'; return; }
+            var curBal = addCashSelected === 'checking' ? tU.checkingBal : tU.savingsBal;
+            if (amt > 0) { el.innerHTML = 'Will add <b style="color:#00a651;">+$' + amt.toFixed(2) + '</b> to <b>' + (tU.name || tU.uid) + '</b>&#39;s ' + addCashSelected + ' (new balance: <b>$' + (curBal + amt).toFixed(2) + '</b>).'; }
+            else { el.textContent = 'Enter an amount to preview.'; }
+          }
+        }
+
+        document.addEventListener('input', function(e) { if (e.target && e.target.id === 'addCashAmount') updateAddCashPreview(); });
+
+        /* getAllUsers */
+        function getAllUsers() {
+          var allUids = {};
+          var rawReg = null;
+          try { rawReg = localStorage.getItem('bmo_users'); } catch(e1) {}
+          if (rawReg) {
+            var registry = []; try { registry = JSON.parse(rawReg); } catch(pe) {}
+            for (var ri = 0; ri < registry.length; ri++) {
+              var r = registry[ri]; if (!r || !r.uid) continue;
+              if (!allUids[r.uid]) allUids[r.uid] = {};
+              var rec0 = allUids[r.uid];
+              rec0.name     = rec0.name     || r.name     || '';
+              rec0.email    = rec0.email    || r.email    || '';
+              rec0.phone    = rec0.phone    || r.phone    || '';
+              rec0.routing  = rec0.routing  || r.routing  || '';
+              rec0.savings  = rec0.savings  || r.savings  || '';
+              rec0.checking = rec0.checking || r.checking || '';
+            }
+          }
+          var registryUids = {};
+          if (rawReg) { var _regCheck = []; try { _regCheck = JSON.parse(rawReg); } catch(e) {} for (var rci = 0; rci < _regCheck.length; rci++) { if (_regCheck[rci] && _regCheck[rci].uid) registryUids[_regCheck[rci].uid] = true; } }
+          var lsLen = 0; try { lsLen = localStorage.length; } catch(e2) {}
+          for (var ki = 0; ki < lsLen; ki++) {
+            var k = ''; try { k = localStorage.key(ki) || ''; } catch(ek) {}
+            if (!k) continue;
+            var mA = k.match(/^bmo_user_(.+?)_(checking_balance|savings_balance|txn_log)$/);
+            if (mA && mA[1]) { if (!allUids[mA[1]]) allUids[mA[1]] = {}; }
+            var mB = k.match(/^bmo_reg_pw_(.+)$/);
+            if (mB && mB[1]) { if (!allUids[mB[1]]) allUids[mB[1]] = {}; }
+          }
+          var legUid = ''; try { legUid = localStorage.getItem('bmo_reg_uid') || ''; } catch(ge) {}
+          if (legUid) {
+            if (!allUids[legUid]) allUids[legUid] = {};
+            var lr = allUids[legUid];
+            if (!lr.name)  { try { lr.name  = localStorage.getItem('bmo_reg_name')  || ''; } catch(e){} }
+            if (!lr.email) { try { lr.email = localStorage.getItem('bmo_reg_email') || ''; } catch(e){} }
+          }
+          var uids = Object.keys(allUids);
+          if (!uids.length) return [];
+          var results = [];
+          for (var ui = 0; ui < uids.length; ui++) {
+            var uid = uids[ui];
+            var rec = allUids[uid] || {};
+            var hasPw = false; try { hasPw = !!localStorage.getItem('bmo_reg_pw_' + uid); } catch(e) {}
+            var hasName = !!(rec.name || rec.email);
+            var prefix  = 'bmo_user_' + uid + '_';
+            var hasNamespacedKeys = false;
+            try { hasNamespacedKeys = localStorage.getItem(prefix + 'savings_balance') !== null || localStorage.getItem(prefix + 'checking_balance') !== null; } catch(e2) {}
+            var fromRegistry = !!registryUids[uid];
+            if (!fromRegistry && !hasPw && !hasName && !hasNamespacedKeys) continue;
+            var isLegacy = (uid === legUid);
+            var ckRaw = null; var svRaw = null;
+            try { ckRaw = localStorage.getItem(prefix + 'checking_balance'); } catch(e) {}
+            try { svRaw = localStorage.getItem(prefix + 'savings_balance');  } catch(e) {}
+            var ckBal = (ckRaw !== null) ? (parseFloat(ckRaw) || 0) : 0;
+            var svBal = (svRaw !== null) ? (parseFloat(svRaw) || 0) : 0;
+            if (ckRaw === null) { try { var gck = localStorage.getItem('bmo_checking_balance'); if (gck !== null) ckBal = parseFloat(gck) || 0; } catch(e) {} }
+            if (svRaw === null) { try { var gsv = localStorage.getItem('bmo_savings_balance');  if (gsv !== null) svBal = parseFloat(gsv) || 0; } catch(e) {} }
+            if (ckRaw === null) { try { localStorage.setItem(prefix + 'checking_balance', ckBal.toFixed(2)); } catch(e) {} }
+            if (svRaw === null) { try { localStorage.setItem(prefix + 'savings_balance',  svBal.toFixed(2)); } catch(e) {} }
+            var txnLog = []; var rawTxn = null;
+            try { rawTxn = localStorage.getItem(prefix + 'txn_log'); } catch(e) {}
+            if (rawTxn) { try { txnLog = JSON.parse(rawTxn); } catch(e2) {} }
+            if (!txnLog.length && isLegacy) { try { txnLog = JSON.parse(localStorage.getItem('bmo_admin_txn_log') || '[]'); } catch(e3) {} }
+            var savingsAcct  = rec.savings  || '';
+            var checkingAcct = rec.checking || '';
+            if (!savingsAcct && isLegacy)  { try { savingsAcct  = localStorage.getItem('bmo_savings_acct')  || ''; } catch(e) {} }
+            if (!checkingAcct && isLegacy) { try { checkingAcct = localStorage.getItem('bmo_checking_acct') || ''; } catch(e) {} }
+            if (!savingsAcct  && svBal > 0) savingsAcct  = '0000000000';
+            if (!checkingAcct && ckBal > 0) checkingAcct = '0000000000';
+            if (!savingsAcct && !checkingAcct) savingsAcct = '0000000000';
+            results.push({ uid: uid, name: rec.name || uid, email: rec.email || '', phone: rec.phone || '', routing: rec.routing || '', checking: checkingAcct, savings: savingsAcct, checkingBal: ckBal, savingsBal: svBal, txnLog: txnLog, _prefix: prefix, _hasPw: hasPw });
+          }
+          return results;
+        }
+
+        /* Add Cash Submit */
+        document.addEventListener('click', function(e) {
+          if (!e.target) return;
+          var btn = e.target.closest('#addCashSubmitBtn');
+          if (!btn) return;
+          var errEl  = document.getElementById('addCashError');
+          var amtEl  = document.getElementById('addCashAmount');
+          var descEl = document.getElementById('addCashDesc');
+          var amt    = parseFloat(amtEl ? amtEl.value : '0');
+          errEl.style.display = 'none';
+          if (!addCashSelected) { errEl.textContent = 'Please select an account.'; errEl.style.display = 'block'; return; }
+          if (!amt || isNaN(amt) || amt <= 0) { errEl.textContent = 'Please enter a valid amount greater than $0.'; errEl.style.display = 'block'; if (amtEl) amtEl.focus(); return; }
+          var allUsers = getAllUsers();
+          var targetUsers;
+          if (addCashTargetMode === 'individual') {
+            if (!addCashTargetUid) { errEl.textContent = 'Please select a user.'; errEl.style.display = 'block'; return; }
+            targetUsers = allUsers.filter(function(u){ return u.uid === addCashTargetUid; });
+            if (!targetUsers.length) { errEl.textContent = 'Selected user not found.'; errEl.style.display = 'block'; return; }
+          } else {
+            targetUsers = allUsers;
+          }
+          if (!targetUsers.length) { errEl.textContent = 'No users found to credit.'; errEl.style.display = 'block'; return; }
+          var acctLabel   = addCashSelected === 'checking' ? 'Checking Account' : 'Savings Account';
+          var description = (descEl && descEl.value.trim()) || 'Admin cash addition';
+          var now         = new Date().toISOString();
+          targetUsers.forEach(function(user) {
+            var currentBal = addCashSelected === 'checking' ? user.checkingBal : user.savingsBal;
+            var newBal     = currentBal + amt;
+            var txnEntry = { type: 'add', acctKey: addCashSelected, acctLabel: acctLabel, amount: amt, balBefore: currentBal, balAfter: newBal, note: description, date: now, by: 'admin.com' };
+            saveBalance(addCashSelected, newBal, user._prefix, user.uid, txnEntry);
+            var log = (user.txnLog || []).slice(); log.unshift(txnEntry);
+            saveTxnLog(log, user._prefix);
+          });
+          if (amtEl)  amtEl.value  = '';
+          if (descEl) descEl.value = '';
+          document.getElementById('addCashAmtWrap').style.borderColor = '#d0d9e8';
+          var toastMsg = addCashTargetMode === 'individual'
+            ? '+$' + amt.toFixed(2) + ' added to ' + (targetUsers[0].name || targetUsers[0].uid) + '\'s ' + acctLabel + '.'
+            : '+$' + amt.toFixed(2) + ' added to ' + acctLabel + ' for all ' + targetUsers.length + ' user' + (targetUsers.length!==1?'s':'') + '.';
+          renderAddCashPage();
+          showToast(toastMsg);
+        });
+
+        /* ── PAGE TABS ── */
+        var tabCheckDepositsBtn  = document.getElementById('tabCheckDeposits');
+        var checkDepositsPage    = document.getElementById('adminCheckDepositsPage');
+        var cdFilterGroup        = document.getElementById('cdFilterGroup');
+        var cdTableWrap          = document.getElementById('cdTableWrap');
+        var cdLastRefreshEl      = document.getElementById('cdLastRefresh');
+        var cdCurrentFilter      = 'all';
+
+        function switchTab(tab) {
+          currentPage = tab;
+          tabDepositsBtn.classList.remove('admin-page-tab--active');
+          tabCheckDepositsBtn.classList.remove('admin-page-tab--active');
+          tabAddCashBtn.classList.remove('admin-page-tab--active');
+          tabTransfersBtn.classList.remove('admin-page-tab--active');
+          tabUsersBtn.classList.remove('admin-page-tab--active');
+          depositsPage.style.display       = 'none';
+          checkDepositsPage.style.display  = 'none';
+          addCashPage.style.display        = 'none';
+          adminTransfersPage.style.display = 'none';
+          usersPage.style.display          = 'none';
+          if (tab === 'deposits')      { tabDepositsBtn.classList.add('admin-page-tab--active');      depositsPage.style.display = '';       loadAndRender(); }
+          if (tab === 'checkDeposits') { tabCheckDepositsBtn.classList.add('admin-page-tab--active'); checkDepositsPage.style.display = '';  loadAndRenderCheckDeposits(); }
+          if (tab === 'addCash')       { tabAddCashBtn.classList.add('admin-page-tab--active');       addCashPage.style.display = '';        renderAddCashPage(); }
+          if (tab === 'transfers')     { tabTransfersBtn.classList.add('admin-page-tab--active');     adminTransfersPage.style.display = ''; loadAndRenderTransfers(); }
+          if (tab === 'users')         { tabUsersBtn.classList.add('admin-page-tab--active');         usersPage.style.display = 'block';     renderUsersPage(); }
+        }
+
+        tabDepositsBtn.addEventListener('click',      function() { switchTab('deposits'); });
+        tabCheckDepositsBtn.addEventListener('click', function() { switchTab('checkDeposits'); });
+        tabAddCashBtn.addEventListener('click',       function() { switchTab('addCash'); });
+        tabTransfersBtn.addEventListener('click',     function() { switchTab('transfers'); });
+        tabUsersBtn.addEventListener('click',         function() { switchTab('users'); });
+
+        /* ── CHECK DEPOSITS PAGE ── */
+        function loadCheckDeposits() { try { return JSON.parse(localStorage.getItem('bmo_deposit_history') || '[]'); } catch(e) { return []; } }
+        function saveCheckDeposits(arr) { try { localStorage.setItem('bmo_deposit_history', JSON.stringify(arr)); } catch(e) {} }
+
+        function updateCheckDepBadge(arr) {
+          var pending = arr.filter(function(d){ return d.status === 'Pending'; }).length;
+          var badge = document.getElementById('checkDepositBadge');
+          if (!badge) return;
+          if (pending > 0) { badge.style.display = ''; badge.textContent = pending; } else { badge.style.display = 'none'; }
+        }
+
+        function updateCheckDepStats(arr) {
+          var total = arr.length, pending = arr.filter(function(d){ return d.status === 'Pending'; }).length;
+          var approved = arr.filter(function(d){ return d.status === 'Approved'; }).length;
+          var rejected = arr.filter(function(d){ return d.status === 'Rejected'; }).length;
+          document.getElementById('cdStatTotal').textContent    = total;
+          document.getElementById('cdStatPending').textContent  = pending;
+          document.getElementById('cdStatApproved').textContent = approved;
+          document.getElementById('cdStatRejected').textContent = rejected;
+          var sub = document.getElementById('checkDepSubtitle');
+          if (sub) sub.textContent = total + ' total request' + (total!==1?'s':'') + ' — ' + pending + ' pending review.';
+        }
+
+        function renderCheckDepTable(arr) {
+          var filtered = cdCurrentFilter === 'all' ? arr : arr.filter(function(d){ return d.status === cdCurrentFilter; });
+          if (!filtered.length) {
+            cdTableWrap.innerHTML = '<div class="admin-empty"><div class="admin-empty__icon"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#c0cad8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg></div><p class="admin-empty__text">' + (cdCurrentFilter==='all'?'No mobile check deposits yet':'No '+cdCurrentFilter.toLowerCase()+' deposits') + '</p><p class="admin-empty__sub">Mobile check deposits from customers will appear here.</p></div>';
+            return;
+          }
+          var html = '<table class="admin-table"><thead><tr><th>#</th><th>Date &amp; Time</th><th>Account</th><th>Amount</th><th>Check Images</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+          filtered.forEach(function(dep) {
+            var last4 = dep.accountNum ? dep.accountNum.slice(-4) : '—';
+            var acctDisplay = dep.account + ' &bull;&bull;&bull;&bull;' + last4;
+            var imgs = '';
+            if (dep.frontImg || dep.backImg) {
+              imgs = '<div class="admin-thumb-pair">';
+              if (dep.frontImg) imgs += '<img class="admin-thumb" src="' + dep.frontImg + '" alt="Front" data-src="' + dep.frontImg + '" />';
+              if (dep.backImg)  imgs += '<img class="admin-thumb" src="' + dep.backImg  + '" alt="Back"  data-src="' + dep.backImg  + '" />';
+              imgs += '</div>';
+            } else { imgs = '<span class="admin-no-img">No images</span>'; }
+            var isPending = dep.status === 'Pending';
+            var statusBadge = (function(s) { var cls = s==='Pending'?'pending':s==='Approved'?'approved':'rejected'; var dot = s==='Pending'?'⏳':s==='Approved'?'✓':'✕'; return '<span class="admin-status-badge admin-status-badge--'+cls+'">'+dot+' '+s+'</span>'; })(dep.status);
+            html += '<tr><td style="color:#a0aab8;font-size:0.8125rem;">CD-' + String(dep.id).slice(-6) + '</td><td style="font-size:0.8125rem;">' + fmtDate(dep.date) + '</td><td style="font-size:0.875rem;">' + acctDisplay + '</td><td style="font-weight:700;font-size:1.0625rem;color:#0054a6;">$' + dep.amount.toFixed(2) + '</td><td>' + imgs + '</td><td>' + statusBadge + '</td><td><div class="admin-action-group"><button class="admin-action-btn admin-action-btn--view" data-cdaction="view" data-cdid="' + dep.id + '">View</button><button class="admin-action-btn admin-action-btn--approve" data-cdaction="approve" data-cdid="' + dep.id + '"' + (!isPending?' disabled':'') + '>Approve</button><button class="admin-action-btn admin-action-btn--reject" data-cdaction="reject" data-cdid="' + dep.id + '"' + (!isPending?' disabled':'') + '>Decline</button></div></td></tr>';
+          });
+          html += '</tbody></table>';
+          cdTableWrap.innerHTML = html;
+          cdTableWrap.querySelectorAll('[data-cdaction]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              var action = btn.getAttribute('data-cdaction');
+              var id = parseInt(btn.getAttribute('data-cdid'), 10);
+              if (action === 'view')    openCdDetailModal(id);
+              if (action === 'approve') changeCdStatus(id, 'Approved');
+              if (action === 'reject')  changeCdStatus(id, 'Rejected');
+            });
+          });
+          cdTableWrap.querySelectorAll('.admin-thumb').forEach(function(img) { img.addEventListener('click', function() { openLightbox(img.getAttribute('data-src')); }); });
+        }
+
+        function changeCdStatus(id, newStatus) {
+          var arr = loadCheckDeposits();
+          var dep = arr.find(function(d){ return d.id === id; });
+          if (!dep) return;
+          dep.status = newStatus;
+          dep.reviewedAt = new Date().toISOString();
+          if (newStatus === 'Approved') {
+            var acctKey = dep.account && dep.account.toLowerCase().indexOf('saving') !== -1 ? 'savings' : 'checking';
+            var currentBal = parseFloat(localStorage.getItem('bmo_' + acctKey + '_balance') || '0') || 0;
+            var newBal = currentBal + dep.amount;
+            localStorage.setItem('bmo_' + acctKey + '_balance', newBal.toFixed(2));
+            var txnLog = []; try { txnLog = JSON.parse(localStorage.getItem('bmo_admin_txn_log') || '[]'); } catch(e2) {}
+            txnLog.unshift({ type: 'add', acctKey: acctKey, acctLabel: dep.account, amount: dep.amount, balBefore: currentBal, balAfter: newBal, note: 'Check deposit approved (ID: CD-' + String(dep.id).slice(-6) + ')', date: new Date().toISOString(), by: 'admin.com' });
+            try { localStorage.setItem('bmo_admin_txn_log', JSON.stringify(txnLog)); } catch(e3) {}
+            saveCheckDeposits(arr);
+            showToast('+$' + dep.amount.toFixed(2) + ' credited to ' + dep.account + ' — deposit approved.');
+          } else {
+            saveCheckDeposits(arr);
+            showToast('Check deposit declined.');
+          }
+          loadAndRenderCheckDeposits();
+        }
+
+        function loadAndRenderCheckDeposits() {
+          var arr = loadCheckDeposits();
+          updateCheckDepStats(arr);
+          updateCheckDepBadge(arr);
+          renderCheckDepTable(arr);
+          var now = new Date();
+          var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+          var ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+          var ms = m < 10 ? '0'+m : ''+m; var ss2 = s < 10 ? '0'+s : ''+s;
+          cdLastRefreshEl.textContent = 'Last refreshed: ' + h + ':' + ms + ':' + ss2 + ' ' + ampm;
+        }
+
+        function openCdDetailModal(id) {
+          var arr = loadCheckDeposits();
+          var dep = arr.find(function(d){ return d.id === id; });
+          if (!dep) return;
+          var last4 = dep.accountNum ? dep.accountNum.slice(-4) : '—';
+          var imgsHtml = '';
+          if (dep.frontImg || dep.backImg) {
+            imgsHtml = '<div class="admin-detail-images">';
+            if (dep.frontImg) imgsHtml += '<div class="admin-detail-img-wrap"><img src="' + dep.frontImg + '" alt="Front" data-src="' + dep.frontImg + '" /><div class="admin-detail-img-label">Front</div></div>';
+            if (dep.backImg)  imgsHtml += '<div class="admin-detail-img-wrap"><img src="' + dep.backImg  + '" alt="Back"  data-src="' + dep.backImg  + '" /><div class="admin-detail-img-label">Back</div></div>';
+            imgsHtml += '</div>';
+          }
+          var statusBadge = (function(s) { var cls = s==='Pending'?'pending':s==='Approved'?'approved':'rejected'; var dot = s==='Pending'?'⏳':s==='Approved'?'✓':'✕'; return '<span class="admin-status-badge admin-status-badge--'+cls+'">'+dot+' '+s+'</span>'; })(dep.status);
+          var reviewedRow = dep.reviewedAt ? '<div class="admin-detail-row"><span class="admin-detail-row__label">Reviewed At</span><span class="admin-detail-row__value">' + fmtDateLong(dep.reviewedAt) + '</span></div>' : '';
+          detailBody.innerHTML =
+            '<div class="admin-detail-row"><span class="admin-detail-row__label">Deposit ID</span><span class="admin-detail-row__value" style="font-family:monospace;">CD-' + String(dep.id).slice(-6) + '</span></div>' +
+            '<div class="admin-detail-row"><span class="admin-detail-row__label">Submitted</span><span class="admin-detail-row__value">' + fmtDateLong(dep.date) + '</span></div>' +
+            reviewedRow +
+            '<div class="admin-detail-row"><span class="admin-detail-row__label">Amount</span><span class="admin-detail-row__value" style="font-size:1.25rem;color:#0054a6;">$' + dep.amount.toFixed(2) + '</span></div>' +
+            '<div class="admin-detail-row"><span class="admin-detail-row__label">Account</span><span class="admin-detail-row__value">' + dep.account + ' &bull;&bull;&bull;&bull; ' + last4 + '</span></div>' +
+            '<div class="admin-detail-row"><span class="admin-detail-row__label">Status</span><span class="admin-detail-row__value">' + statusBadge + '</span></div>' +
+            imgsHtml +
+            (dep.status === 'Pending' ?
+              '<div class="admin-note-field"><label for="cdNoteField">Admin Note (optional)</label><textarea id="cdNoteField" placeholder="e.g. Approved after check verification..."></textarea></div>' +
+              '<div class="admin-detail-actions"><button class="admin-action-btn admin-action-btn--approve" id="cdDetailApproveBtn">✓ Approve &amp; Credit</button><button class="admin-action-btn admin-action-btn--reject" id="cdDetailRejectBtn">✕ Decline</button></div>'
+            : (dep.adminNote ? '<div style="margin-top:1rem;padding:0.75rem 1rem;background:#f8fafb;border-radius:8px;border-left:3px solid #0054a6;"><p style="margin:0;font-size:0.9375rem;color:#1a1f2e;">' + dep.adminNote + '</p></div>' : ''));
+          var approveBtn2 = document.getElementById('cdDetailApproveBtn');
+          var rejectBtn2  = document.getElementById('cdDetailRejectBtn');
+          if (approveBtn2) { approveBtn2.addEventListener('click', function() { dep.adminNote = ((document.getElementById('cdNoteField')||{}).value||'').trim(); closeDetailModal(); changeCdStatus(id, 'Approved'); }); }
+          if (rejectBtn2)  { rejectBtn2.addEventListener('click',  function() { dep.adminNote = ((document.getElementById('cdNoteField')||{}).value||'').trim(); closeDetailModal(); changeCdStatus(id, 'Rejected'); }); }
+          detailBody.querySelectorAll('[data-src]').forEach(function(img) { img.addEventListener('click', function() { openLightbox(img.getAttribute('data-src')); }); });
+          detailModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        }
+
+        cdFilterGroup.addEventListener('click', function(e) {
+          var pill = e.target.closest('[data-cdfilter]'); if (!pill) return;
+          cdCurrentFilter = pill.getAttribute('data-cdfilter');
+          cdFilterGroup.querySelectorAll('.admin-filter-pill').forEach(function(p) {
+            var f = p.getAttribute('data-cdfilter');
+            p.classList.remove('admin-filter-pill--active','admin-filter-pill--pending','admin-filter-pill--approved','admin-filter-pill--rejected');
+            if (f === cdCurrentFilter) { p.classList.add('admin-filter-pill--active'); if (f==='Pending') p.classList.add('admin-filter-pill--pending'); if (f==='Approved') p.classList.add('admin-filter-pill--approved'); if (f==='Rejected') p.classList.add('admin-filter-pill--rejected'); }
+          });
+          renderCheckDepTable(loadCheckDeposits());
+        });
+        document.getElementById('checkDepRefreshBtn').addEventListener('click', function() { loadAndRenderCheckDeposits(); showToast('Check deposit data refreshed.'); });
+
+        /* ── SHOW/HIDE SCREENS ── */
+        function showDashboard() {
+          loginScreen.style.display = 'none';
+          dashboard.style.display = 'flex';
+          dashboard.style.flexDirection = 'column';
+          loadAndRender();
+          updateCheckDepBadge(loadCheckDeposits());
+          updateTransferBadge(loadTransferRequests());
+        }
+        function showLogin() {
+          dashboard.style.display = 'none';
+          loginScreen.style.display = 'flex';
+        }
+
+        /* ── LOGIN ── */
+        loginForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          var u = document.getElementById('adminUser').value.trim();
+          var p = document.getElementById('adminPass').value;
+          if (u === ADMIN_USER && p === ADMIN_PASS) {
+            loginError.classList.remove('visible');
+            showDashboard();
+          } else {
+            loginError.classList.add('visible');
+          }
+        });
+        ['adminUser','adminPass'].forEach(function(id) {
+          document.getElementById(id).addEventListener('input', function() { loginError.classList.remove('visible'); });
+        });
+
+        /* ── LOGOUT ── */
+        logoutBtn.addEventListener('click', function() {
+          showLogin();
+          document.getElementById('adminUser').value = '';
+          document.getElementById('adminPass').value = '';
+        });
+
+        /* ── LOAD DATA ── */
+        function loadDeposits() {
+          try { deposits = JSON.parse(localStorage.getItem('bmo_deposit_history') || '[]'); }
+          catch(e) { deposits = []; }
+        }
+        function saveDeposits() { try { localStorage.setItem('bmo_deposit_history', JSON.stringify(deposits)); } catch(e) {} }
+
+        /* ── STATS ── */
+        function updateStats() {
+          var total = deposits.length;
+          var pending  = deposits.filter(function(d){ return d.status === 'Pending';  }).length;
+          var approved = deposits.filter(function(d){ return d.status === 'Approved'; }).length;
+          var rejected = deposits.filter(function(d){ return d.status === 'Rejected'; }).length;
+          document.getElementById('statTotal').textContent    = total;
+          document.getElementById('statPending').textContent  = pending;
+          document.getElementById('statApproved').textContent = approved;
+          document.getElementById('statRejected').textContent = rejected;
+          var sub = document.getElementById('adminSubtitle');
+          if (sub) sub.textContent = !total ? 'No deposit requests received yet.' : total + ' total request' + (total!==1?'s':'') + ' — ' + pending + ' awaiting review.';
+        }
+
+        /* ── FORMAT HELPERS ── */
+        var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        var DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        function fmtDate(isoStr) {
+          var d = new Date(isoStr);
+          var h = d.getHours(), m = d.getMinutes();
+          var ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+          var ms = m < 10 ? '0'+m : ''+m;
+          return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + ' &bull; ' + h + ':' + ms + ' ' + ampm;
+        }
+        function fmtDateLong(isoStr) {
+          var d = new Date(isoStr);
+          var h = d.getHours(), m = d.getMinutes();
+          var ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+          var ms = m < 10 ? '0'+m : ''+m;
+          return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + ' at ' + h + ':' + ms + ' ' + ampm;
+        }
+        function statusBadgeHtml(status) {
+          var cls = status==='Pending'?'pending':status==='Approved'?'approved':'rejected';
+          var dot = status==='Pending'?'⏳':status==='Approved'?'✓':'✕';
+          return '<span class="admin-status-badge admin-status-badge--'+cls+'">'+dot+' '+status+'</span>';
+        }
+        function thumbHtml(src, side) {
+          if (!src) return '';
+          return '<img class="admin-thumb" src="' + src + '" alt="' + side + ' of check" title="Click to enlarge ' + side + '" data-src="' + src + '" />';
+        }
+
+        /* ── RENDER TABLE ── */
+        function renderTable() {
+          var filtered = currentFilter === 'all' ? deposits : deposits.filter(function(d){ return d.status === currentFilter; });
+          if (!filtered.length) {
+            tableWrap.innerHTML = '<div class="admin-empty"><div class="admin-empty__icon"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#c0cad8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div><p class="admin-empty__text">' + (currentFilter==='all'?'No deposit requests yet':'No '+currentFilter.toLowerCase()+' deposits') + '</p><p class="admin-empty__sub">' + (currentFilter==='all'?'Deposit requests from customers will appear here.':'Switch to "All" to see all requests.') + '</p></div>';
+            return;
+          }
+          var html = '<table class="admin-table"><thead><tr><th>#</th><th>Date &amp; Time</th><th>Customer</th><th>Account</th><th>Amount</th><th>Check Images</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+          filtered.forEach(function(dep) {
+            var last4 = dep.accountNum ? dep.accountNum.slice(-4) : '—';
+            var acctDisplay = dep.account + ' &bull;&bull;&bull;&bull;' + last4;
+            var imgs = '';
+            if (dep.frontImg || dep.backImg) {
+              imgs = '<div class="admin-thumb-pair">' + thumbHtml(dep.frontImg, 'Front') + thumbHtml(dep.backImg, 'Back') + '</div>';
+            } else { imgs = '<span class="admin-no-img">No images</span>'; }
+            var isPending = dep.status === 'Pending';
+            html += '<tr data-id="' + dep.id + '"><td style="color:#a0aab8;font-size:0.8125rem;">DP-' + String(dep.id).slice(-6) + '</td><td style="font-size:0.8125rem;">' + fmtDate(dep.date) + '</td><td>' + (dep.userName||'Customer') + '</td><td style="font-size:0.875rem;">' + acctDisplay + '</td><td style="font-weight:700;font-size:1.0625rem;color:#0054a6;">$' + dep.amount.toFixed(2) + '</td><td>' + imgs + '</td><td>' + statusBadgeHtml(dep.status) + '</td><td><div class="admin-action-group"><button class="admin-action-btn admin-action-btn--view" data-action="view" data-id="' + dep.id + '">View</button><button class="admin-action-btn admin-action-btn--approve" data-action="approve" data-id="' + dep.id + '"' + (!isPending?' disabled':'') + '>Approve</button><button class="admin-action-btn admin-action-btn--reject" data-action="reject" data-id="' + dep.id + '"' + (!isPending?' disabled':'') + '>Reject</button></div></td></tr>';
+          });
+          html += '</tbody></table>';
+          tableWrap.innerHTML = html;
+          tableWrap.querySelectorAll('[data-action]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              var action = btn.getAttribute('data-action');
+              var id = parseInt(btn.getAttribute('data-id'), 10);
+              if (action === 'view')    openDetailModal(id);
+              if (action === 'approve') changeStatus(id, 'Approved');
+              if (action === 'reject')  changeStatus(id, 'Rejected');
+            });
+          });
+          tableWrap.querySelectorAll('.admin-thumb').forEach(function(img) { img.addEventListener('click', function() { openLightbox(img.getAttribute('data-src')); }); });
+        }
+
+        function changeStatus(id, newStatus) {
+          var dep = deposits.find(function(d){ return d.id === id; });
+          if (!dep) return;
+          dep.status = newStatus;
+          dep.reviewedAt = new Date().toISOString();
+          saveDeposits();
+          loadAndRender();
+          showToast('Deposit ' + newStatus.toLowerCase() + ' successfully.');
+        }
+
+        function loadAndRender() {
+          loadDeposits(); updateStats(); renderTable();
+          var now = new Date();
+          var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+          var ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+          var ms = m < 10 ? '0'+m : ''+m; var ss2 = s < 10 ? '0'+s : ''+s;
+          lastRefreshEl.textContent = 'Last refreshed: ' + h + ':' + ms + ':' + ss2 + ' ' + ampm;
+        }
+
+        /* ── USERS PAGE ── */
+        function getUserData() {
+          var data = { name: '', uid: '', email: '', routing: '', savings: '', checking: '', savingsBal: 0, checkingBal: 0, txnLog: [] };
+          try {
+            data.uid      = localStorage.getItem('bmo_reg_uid')       || '';
+            data.name     = localStorage.getItem('bmo_reg_name')      || '';
+            data.email    = localStorage.getItem('bmo_reg_email')     || '';
+            data.routing  = localStorage.getItem('bmo_routing')       || '';
+            data.savings  = localStorage.getItem('bmo_savings_acct')  || '';
+            data.checking = localStorage.getItem('bmo_checking_acct') || '';
+            data._hasPw   = !!(localStorage.getItem('bmo_reg_pw'));
+            data.savingsBal  = parseFloat(localStorage.getItem('bmo_savings_balance')  || '0') || 0;
+            data.checkingBal = parseFloat(localStorage.getItem('bmo_checking_balance') || '0') || 0;
+            try { data.txnLog = JSON.parse(localStorage.getItem('bmo_admin_txn_log') || '[]'); } catch(e2) { data.txnLog = []; }
+          } catch(e) {}
+          return data;
+        }
+
+        /* Cloud balance sync helpers */
+        var BAL_BLOB_LS_KEY = 'bmo_bal_blob_id_shared';
+        function getBalBlobId() { var id = ''; try { id = localStorage.getItem(BAL_BLOB_LS_KEY) || ''; } catch(e) {} return id; }
+        function setBalBlobId(id) { try { localStorage.setItem(BAL_BLOB_LS_KEY, id); } catch(e) {} }
+
+        function fetchBalanceBlob(callback) {
+          var blobId = getBalBlobId();
+          if (!blobId) { callback(null, {}); return; }
+          var xhr = new XMLHttpRequest();
+          xhr.open('GET', 'https://jsonblob.com/api/jsonBlob/' + blobId, true);
+          xhr.setRequestHeader('Accept', 'application/json');
+          xhr.timeout = 10000;
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState !== 4) return;
+            if (xhr.status === 200) { try { callback(null, JSON.parse(xhr.responseText) || {}); } catch(e) { callback(null, {}); } }
+            else if (xhr.status === 404) { setBalBlobId(''); callback(null, {}); }
+            else { callback(null, {}); }
+          };
+          xhr.ontimeout = function() { callback(null, {}); };
+          xhr.onerror   = function() { callback(null, {}); };
+          xhr.send();
+        }
+
+        function putBlob(blobId, data, onDone) {
+          var xhr = new XMLHttpRequest();
+          xhr.open('PUT', 'https://jsonblob.com/api/jsonBlob/' + blobId, true);
+          xhr.setRequestHeader('Content-Type', 'application/json');
+          xhr.setRequestHeader('Accept', 'application/json');
+          xhr.timeout = 12000;
+          xhr.onreadystatechange = function() { if (xhr.readyState !== 4) return; if (onDone) onDone(xhr.status >= 200 && xhr.status < 300); };
+          xhr.ontimeout = function() { if (onDone) onDone(false); };
+          xhr.onerror   = function() { if (onDone) onDone(false); };
+          xhr.send(JSON.stringify(data || {}));
+        }
+
+        function createAndPutBlob(data, onDone) {
+          var xhr = new XMLHttpRequest();
+          xhr.open('POST', 'https://jsonblob.com/api/jsonBlob', true);
+          xhr.setRequestHeader('Content-Type', 'application/json');
+          xhr.setRequestHeader('Accept', 'application/json');
+          xhr.timeout = 15000;
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState !== 4) return;
+            if (xhr.status === 201) {
+              var loc = xhr.getResponseHeader('Location') || '';
+              var newId = loc.split('/').pop() || '';
+              if (newId) {
+                setBalBlobId(newId);
+                data[BAL_BLOB_LS_KEY] = newId;
+                putBlob(newId, data, function(ok) { if (onDone) onDone(ok, newId); });
+              } else { if (onDone) onDone(false, ''); }
+            } else { if (onDone) onDone(false, ''); }
+          };
+          xhr.ontimeout = function() { if (onDone) onDone(false, ''); };
+          xhr.onerror   = function() { if (onDone) onDone(false, ''); };
+          xhr.send(JSON.stringify({ _init: true }));
+        }
+
+        function pushBalanceToCloud(uid, acctKey, newBal, txnEntry) {
+          var balKey = 'bmo_bal_' + uid + '_' + acctKey;
+          var txnKey = 'bmo_txn_' + uid;
+          function mergeAndPut(existingMap) {
+            if (!existingMap || typeof existingMap !== 'object') existingMap = {};
+            existingMap[balKey] = newBal.toFixed(2);
+            existingMap['bmo_bal_updated'] = new Date().toISOString();
+            var curId = getBalBlobId(); if (curId) existingMap[BAL_BLOB_LS_KEY] = curId;
+            if (txnEntry) {
+              var existing = []; try { existing = JSON.parse(existingMap[txnKey] || '[]'); } catch(e) {}
+              var dupKey = (txnEntry.date||'')+'|'+(txnEntry.amount||'')+'|'+(txnEntry.acctKey||'')+'|'+(txnEntry.type||'');
+              var isDup = existing.some(function(t) { return ((t.date||'')+'|'+(t.amount||'')+'|'+(t.acctKey||'')+'|'+(t.type||'')) === dupKey; });
+              if (!isDup) { existing.unshift(txnEntry); if (existing.length > 50) existing = existing.slice(0, 50); }
+              existingMap[txnKey] = JSON.stringify(existing);
+            }
+            return existingMap;
+          }
+          var blobId = getBalBlobId();
+          if (!blobId) {
+            var payload = mergeAndPut({});
+            createAndPutBlob(payload, function(ok, newId) { if (newId) storeBalBlobIdInRegistry(newId); });
+          } else {
+            fetchBalanceBlob(function(err, existing) {
+              var payload2 = mergeAndPut(existing);
+              putBlob(blobId, payload2, function(ok) {
+                if (!ok) { setBalBlobId(''); createAndPutBlob(mergeAndPut({}), function(ok2, newId) { if (newId) storeBalBlobIdInRegistry(newId); }); }
+              });
+            });
+          }
+        }
+
+        function storeBalBlobIdInRegistry(balBlobId) {
+          var regBlobId = ''; try { regBlobId = localStorage.getItem('bmo_cloud_blob_id_v1') || ''; } catch(e) {}
+          if (!regBlobId) return;
+          var xhr = new XMLHttpRequest();
+          xhr.open('GET', 'https://jsonblob.com/api/jsonBlob/' + regBlobId, true);
+          xhr.setRequestHeader('Accept', 'application/json'); xhr.timeout = 8000;
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState !== 4) return;
+            if (xhr.status === 200) {
+              var map = {}; try { map = JSON.parse(xhr.responseText) || {}; } catch(e) {}
+              map[BAL_BLOB_LS_KEY] = balBlobId;
+              var xhr2 = new XMLHttpRequest();
+              xhr2.open('PUT', 'https://jsonblob.com/api/jsonBlob/' + regBlobId, true);
+              xhr2.setRequestHeader('Content-Type', 'application/json');
+              xhr2.setRequestHeader('Accept', 'application/json');
+              xhr2.timeout = 8000; xhr2.send(JSON.stringify(map));
+            }
+          };
+          xhr.ontimeout = function(){}; xhr.onerror = function(){};
+          xhr.send();
+        }
+
+        function saveBalance(acctKey, newBal, userPrefix, targetUid, txnEntry) {
+          try {
+            if (userPrefix) localStorage.setItem(userPrefix + acctKey + '_balance', newBal.toFixed(2));
+            if (targetUid) {
+              localStorage.setItem('bmo_pending_balance_' + targetUid + '_' + acctKey, newBal.toFixed(2));
+              var activeUid = ''; try { activeUid = localStorage.getItem('bmo_reg_uid') || ''; } catch(e2) {}
+              if (activeUid === targetUid) localStorage.setItem('bmo_' + acctKey + '_balance', newBal.toFixed(2));
+              pushBalanceToCloud(targetUid, acctKey, newBal, txnEntry || null);
+            } else {
+              localStorage.setItem('bmo_' + acctKey + '_balance', newBal.toFixed(2));
+            }
+          } catch(e) {}
+        }
+
+        function saveTxnLog(log, userPrefix) {
+          try {
+            if (userPrefix) localStorage.setItem(userPrefix + 'txn_log', JSON.stringify(log));
+            var existingGlobal = []; try { existingGlobal = JSON.parse(localStorage.getItem('bmo_admin_txn_log') || '[]'); } catch(ge) {}
+            var globalKeys = {};
+            existingGlobal.forEach(function(e) { globalKeys[(e.date||'')+'|'+(e.amount||'')+'|'+(e.acctKey||'')+'|'+(e.type||'')] = true; });
+            log.forEach(function(e) {
+              var k = (e.date||'')+'|'+(e.amount||'')+'|'+(e.acctKey||'')+'|'+(e.type||'');
+              if (!globalKeys[k]) { existingGlobal.unshift(e); globalKeys[k] = true; }
+            });
+            localStorage.setItem('bmo_admin_txn_log', JSON.stringify(existingGlobal));
+          } catch(e) {}
+        }
+
+        function renderUsersPage() {
+          var allUsers = getAllUsers();
+          if (!allUsers.length || (allUsers.length === 1 && !allUsers[0].uid && !allUsers[0].name)) {
+            usersWrap.innerHTML = '<div class="admin-no-user"><div class="admin-no-user__icon"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#c0cad8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M3 21c0-5 4-9 9-9s9 4 9 9"/></svg></div><p class="admin-no-user__text">No registered users yet</p><p class="admin-no-user__sub">Click the button below to create your first customer account.</p><button id="emptyStateCreateUserBtn" style="margin-top:1.25rem;background:#0054a6;color:white;border:none;border-radius:9999px;padding:0.85rem 2rem;font-size:1rem;font-weight:700;letter-spacing:0.06em;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:0.5rem;">Create First User</button></div>';
+            document.getElementById('usersSubtitle').textContent = 'No customer accounts found.';
+            var emptyBtn = document.getElementById('emptyStateCreateUserBtn');
+            if (emptyBtn) emptyBtn.addEventListener('click', openCreateUserModal);
+            return;
+          }
+          document.getElementById('usersSubtitle').textContent = allUsers.length + ' registered customer account' + (allUsers.length!==1?'s':'') + '.';
+          var cardsHtml = '';
+          allUsers.forEach(function(d) {
+            var displayName  = (d.email || d.name || d.uid || 'Customer').trim();
+            var avatarLetter = displayName.charAt(0).toUpperCase();
+            var uidDisplay   = d.uid || '—';
+            var acctRowsHtml = '';
+            if (d.checking) {
+              var ckLast4 = d.checking.slice(-4);
+              acctRowsHtml += '<div class="admin-acct-row"><span class="admin-acct-row__dot" style="background:#0054a6;"></span><div class="admin-acct-row__info"><span class="admin-acct-row__name">Smart Advantage Checking</span><span class="admin-acct-row__num">&#8226;&#8226;&#8226;&#8226; ' + ckLast4 + '</span></div><span class="admin-acct-row__balance">$' + d.checkingBal.toFixed(2) + '</span><div class="admin-acct-row__actions"><button class="admin-action-btn admin-action-btn--approve" data-fund="checking" data-mode="add" data-uid="' + d.uid + '" style="font-size:0.875rem;padding:0.45rem 0.85rem;">+ Add</button><button class="admin-action-btn admin-action-btn--reject" data-fund="checking" data-mode="subtract" data-uid="' + d.uid + '" style="font-size:0.875rem;padding:0.45rem 0.85rem;">&#8722; Withdraw</button></div></div>';
+            }
+            if (d.savings) {
+              var svLast4 = d.savings.slice(-4);
+              acctRowsHtml += '<div class="admin-acct-row"><span class="admin-acct-row__dot" style="background:#00a651;"></span><div class="admin-acct-row__info"><span class="admin-acct-row__name">Savings Account</span><span class="admin-acct-row__num">&#8226;&#8226;&#8226;&#8226; ' + svLast4 + '</span></div><span class="admin-acct-row__balance">$' + d.savingsBal.toFixed(2) + '</span><div class="admin-acct-row__actions"><button class="admin-action-btn admin-action-btn--approve" data-fund="savings" data-mode="add" data-uid="' + d.uid + '" style="font-size:0.875rem;padding:0.45rem 0.85rem;">+ Add</button><button class="admin-action-btn admin-action-btn--reject" data-fund="savings" data-mode="subtract" data-uid="' + d.uid + '" style="font-size:0.875rem;padding:0.45rem 0.85rem;">&#8722; Withdraw</button></div></div>';
+            }
+            if (!d.checking && !d.savings) { acctRowsHtml = '<div style="padding:1.25rem 1.5rem;color:#6b7a94;font-size:0.9375rem;">No accounts found for this user.</div>'; }
+            var txnHtml = '';
+            var log = (d.txnLog || []).slice(0, 10);
+            if (log.length) {
+              log.forEach(function(txn) {
+                var isAdd = txn.type === 'add';
+                var dtStr = new Date(txn.date).toLocaleString();
+                txnHtml += '<div class="admin-txn-row"><span class="admin-txn-row__icon admin-txn-row__icon--' + txn.type + '">' + (isAdd ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00a651" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>') + '</span><div class="admin-txn-row__info"><div class="admin-txn-row__note">' + (txn.note||(isAdd?'Admin credit':'Admin withdrawal')) + '</div><div class="admin-txn-row__meta">' + (txn.acctLabel||txn.acctKey||'') + ' &bull; ' + dtStr + '</div></div><span class="admin-txn-row__amount admin-txn-row__amount--' + txn.type + '">' + (isAdd?'+':'-') + '$' + parseFloat(txn.amount).toFixed(2) + '</span></div>';
+              });
+            } else { txnHtml = '<div style="padding:1.25rem 1.5rem;color:#a0aab8;font-size:0.875rem;font-style:italic;">No transactions yet.</div>'; }
+            cardsHtml += '<div class="admin-user-card" style="margin-bottom:1.5rem;"><div class="admin-user-card__header"><div class="admin-user-card__avatar">' + avatarLetter + '</div><div><div class="admin-user-card__name">' + (d.email || d.name || d.uid || 'Customer') + '</div>' + (d.name && d.name !== d.uid ? '<div class="admin-user-card__email">' + d.name + '</div>' : '') + '</div><span class="admin-user-card__uid-badge">ID: ' + uidDisplay.slice(0,12) + '</span></div>' +
+              '<div class="admin-user-info-grid">' +
+              (d.uid     ? '<div class="admin-user-info-cell"><div class="admin-user-info-cell__label">Username</div><div class="admin-user-info-cell__value">' + d.uid + '</div></div>' : '') +
+              (d.routing ? '<div class="admin-user-info-cell"><div class="admin-user-info-cell__label">Routing Number</div><div class="admin-user-info-cell__value">' + d.routing + '</div></div>' : '') +
+              (d.checking ? '<div class="admin-user-info-cell"><div class="admin-user-info-cell__label">Checking Acct #</div><div class="admin-user-info-cell__value">' + d.checking + '</div></div>' : '') +
+              (d.savings  ? '<div class="admin-user-info-cell"><div class="admin-user-info-cell__label">Savings Acct #</div><div class="admin-user-info-cell__value">' + d.savings  + '</div></div>' : '') +
+              '</div>' +
+              '<div style="padding:1rem 1.5rem 0.5rem;"><span style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#6b7a94;">Account Balances</span></div>' +
+              '<div class="admin-acct-rows">' + acctRowsHtml + '</div>' +
+              '<details style="border-top:1px solid #f0f3f7;"><summary style="padding:0.85rem 1.5rem;font-size:0.8125rem;font-weight:700;color:#0054a6;cursor:pointer;list-style:none;display:flex;align-items:center;gap:0.5rem;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>Transaction History</summary><div class="admin-txn-list">' + txnHtml + '</div></details></div>';
+          });
+          usersWrap.innerHTML = cardsHtml +
+            '<div class="admin-section" style="margin-top:1.5rem;"><div class="admin-section__header"><span class="admin-section__title">All Admin Transactions</span></div>' +
+            (function(){
+              var globalLog = []; try { globalLog = JSON.parse(localStorage.getItem('bmo_admin_txn_log') || '[]'); } catch(e){}
+              if (!globalLog.length) return '<div style="padding:1.25rem 1.5rem;color:#a0aab8;font-size:0.875rem;font-style:italic;">No admin transactions recorded yet.</div>';
+              var h = '';
+              globalLog.slice(0,15).forEach(function(txn){
+                var isAdd = txn.type === 'add';
+                h += '<div class="admin-txn-row"><span class="admin-txn-row__icon admin-txn-row__icon--' + txn.type + '">' + (isAdd?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00a651" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>') + '</span><div class="admin-txn-row__info"><div class="admin-txn-row__note">' + (txn.note||(isAdd?'Admin credit':'Admin withdrawal')) + '</div><div class="admin-txn-row__meta">' + (txn.acctLabel||txn.acctKey||'') + (txn.by?' &bull; by '+txn.by:'') + ' &bull; ' + new Date(txn.date).toLocaleString() + '</div></div><span class="admin-txn-row__amount admin-txn-row__amount--' + txn.type + '">' + (isAdd?'+':'-') + '$' + parseFloat(txn.amount).toFixed(2) + '</span></div>';
+              });
+              return h;
+            })() +
+            '</div>';
+          usersWrap.querySelectorAll('[data-fund]').forEach(function(btn) {
+            btn.addEventListener('click', function() { openFundModal(btn.getAttribute('data-fund'), btn.getAttribute('data-mode'), btn.getAttribute('data-uid')); });
+          });
+        }
+
+        /* ── FUND MODAL ── */
+        var fundTargetUid = '';
+        function openFundModal(acctKey, mode, targetUid) {
+          fundAcctKey = acctKey; fundMode = mode; fundTargetUid = targetUid || '';
+          var allU = getAllUsers();
+          var d = allU.find(function(u){ return u.uid === fundTargetUid; }) || getUserData();
+          var isAdd     = mode === 'add';
+          var acctLabel = acctKey === 'checking' ? 'Smart Advantage Checking' : 'Savings Account';
+          var acctColor = acctKey === 'checking' ? '#0054a6' : '#00a651';
+          var currentBal = acctKey === 'checking' ? d.checkingBal : d.savingsBal;
+          fundHeader.className = 'admin-fund-card__header admin-fund-card__header--' + (isAdd ? 'add' : 'sub');
+          fundTitle.textContent  = isAdd ? 'Add Money to Account' : 'Withdraw Money from Account';
+          fundAcctDot.style.background = acctColor;
+          fundAcctName.textContent = acctLabel;
+          fundAcctBal.textContent  = 'Current: $' + currentBal.toFixed(2);
+          fundSubmitBtn.className  = 'admin-fund-submit admin-fund-submit--' + (isAdd ? 'add' : 'sub');
+          fundSubmitBtn.textContent = isAdd ? 'ADD FUNDS' : 'WITHDRAW FUNDS';
+          fundAmountEl.value = ''; fundNoteEl.value = '';
+          fundModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+          setTimeout(function(){ fundAmountEl.focus(); }, 80);
+        }
+        function closeFundModal() { fundModal.classList.remove('open'); document.body.style.overflow = ''; }
+        fundCloseBtn.addEventListener('click', closeFundModal);
+        fundModal.addEventListener('click', function(e) { if (e.target === fundModal) closeFundModal(); });
+        fundSubmitBtn.addEventListener('click', function() {
+          var amt = parseFloat(fundAmountEl.value);
+          if (!amt || isNaN(amt) || amt <= 0) { fundAmountEl.focus(); fundAmountEl.style.borderColor = '#dc2626'; setTimeout(function(){ fundAmountEl.style.borderColor = ''; }, 1500); return; }
+          var d = getUserData();
+          var currentBal = fundAcctKey === 'checking' ? d.checkingBal : d.savingsBal;
+          var newBal;
+          if (fundMode === 'add') { newBal = currentBal + amt; }
+          else { if (amt > currentBal) { showToast('Insufficient balance for this withdrawal.'); return; } newBal = currentBal - amt; }
+          var allU2 = getAllUsers();
+          var targetUser2 = allU2.find(function(u){ return u.uid === fundTargetUid; }) || allU2[0] || {};
+          var prefix2 = targetUser2._prefix || null;
+          var acctLabel2 = fundAcctKey === 'checking' ? 'Smart Advantage Checking' : 'Savings Account';
+          var txnEntry2 = { type: fundMode, acctKey: fundAcctKey, acctLabel: acctLabel2, amount: amt, balBefore: currentBal, balAfter: newBal, note: fundNoteEl.value.trim(), date: new Date().toISOString(), by: 'admin.com' };
+          saveBalance(fundAcctKey, newBal, prefix2, targetUser2.uid, txnEntry2);
+          var log2 = (targetUser2.txnLog || d.txnLog || []).slice(); log2.unshift(txnEntry2);
+          saveTxnLog(log2, prefix2);
+          closeFundModal(); renderUsersPage();
+          showToast((fundMode==='add'?'+':'-') + '$' + amt.toFixed(2) + ' ' + (fundMode==='add'?'credited':'withdrawn') + ' successfully.');
+        });
+        usersRefreshBtn.addEventListener('click', function() { renderUsersPage(); showToast('User data refreshed.'); });
+
+        /* ── FILTER PILLS ── */
+        filterGroup.addEventListener('click', function(e) {
+          var pill = e.target.closest('[data-filter]'); if (!pill) return;
+          currentFilter = pill.getAttribute('data-filter');
+          filterGroup.querySelectorAll('.admin-filter-pill').forEach(function(p) {
+            var f = p.getAttribute('data-filter');
+            p.classList.remove('admin-filter-pill--active');
+            if (f === currentFilter) { p.classList.add('admin-filter-pill--active'); if (f==='Pending') p.classList.add('admin-filter-pill--pending'); if (f==='Approved') p.classList.add('admin-filter-pill--approved'); if (f==='Rejected') p.classList.add('admin-filter-pill--rejected'); }
+            else { p.classList.remove('admin-filter-pill--pending','admin-filter-pill--approved','admin-filter-pill--rejected'); }
+          });
+          renderTable();
+        });
+
+        refreshBtn.addEventListener('click', function() { loadAndRender(); showToast('Data refreshed.'); });
+
+        /* ── DETAIL MODAL ── */
+        function openDetailModal(id) {
+          var dep = deposits.find(function(d){ return d.id === id; });
+          if (!dep) return;
+          var last4 = dep.accountNum ? dep.accountNum.slice(-4) : '—';
+          var imgsHtml = '';
+          if (dep.frontImg || dep.backImg) {
+            imgsHtml = '<div class="admin-detail-images">';
+            if (dep.frontImg) imgsHtml += '<div class="admin-detail-img-wrap"><img src="' + dep.frontImg + '" alt="Front of check" data-src="' + dep.frontImg + '" /><div class="admin-detail-img-label">Front</div></div>';
+            if (dep.backImg)  imgsHtml += '<div class="admin-detail-img-wrap"><img src="' + dep.backImg  + '" alt="Back of check"  data-src="' + dep.backImg  + '" /><div class="admin-detail-img-label">Back</div></div>';
+            imgsHtml += '</div>';
+          }
+          var reviewedRow = dep.reviewedAt ? '<div class="admin-detail-row"><span class="admin-detail-row__label">Reviewed At</span><span class="admin-detail-row__value">' + fmtDateLong(dep.reviewedAt) + '</span></div>' : '';
+          detailBody.innerHTML =
+            '<div class="admin-detail-row"><span class="admin-detail-row__label">Deposit ID</span><span class="admin-detail-row__value" style="font-family:monospace;">DP-' + String(dep.id).slice(-6) + '</span></div>' +
+            '<div class="admin-detail-row"><span class="admin-detail-row__label">Submitted</span><span class="admin-detail-row__value">' + fmtDateLong(dep.date) + '</span></div>' +
+            reviewedRow +
+            '<div class="admin-detail-row"><span class="admin-detail-row__label">Amount</span><span class="admin-detail-row__value" style="font-size:1.25rem;color:#0054a6;">$' + dep.amount.toFixed(2) + '</span></div>' +
+            '<div class="admin-detail-row"><span class="admin-detail-row__label">Account</span><span class="admin-detail-row__value">' + dep.account + ' &bull;&bull;&bull;&bull; ' + last4 + '</span></div>' +
+            '<div class="admin-detail-row"><span class="admin-detail-row__label">Status</span><span class="admin-detail-row__value">' + statusBadgeHtml(dep.status) + '</span></div>' +
+            imgsHtml +
+            (dep.status === 'Pending' ?
+              '<div class="admin-note-field"><label for="adminNoteField">Admin Note (optional)</label><textarea id="adminNoteField" placeholder="Add a review note..."></textarea></div>' +
+              '<div class="admin-detail-actions"><button class="admin-action-btn admin-action-btn--approve" id="detailApproveBtn">✓ Approve</button><button class="admin-action-btn admin-action-btn--reject" id="detailRejectBtn">✕ Reject</button></div>'
+            : (dep.adminNote ? '<div style="margin-top:1rem;padding:0.75rem 1rem;background:#f8fafb;border-radius:8px;border-left:3px solid #0054a6;"><p style="margin:0.35rem 0 0;font-size:0.9375rem;color:#1a1f2e;">' + dep.adminNote + '</p></div>' : ''));
+          var approveBtn = document.getElementById('detailApproveBtn');
+          var rejectBtn  = document.getElementById('detailRejectBtn');
+          if (approveBtn) { approveBtn.addEventListener('click', function() { dep.adminNote = ((document.getElementById('adminNoteField')||{}).value||'').trim(); closeDetailModal(); changeStatus(id, 'Approved'); }); }
+          if (rejectBtn)  { rejectBtn.addEventListener('click',  function() { dep.adminNote = ((document.getElementById('adminNoteField')||{}).value||'').trim(); closeDetailModal(); changeStatus(id, 'Rejected'); }); }
+          detailBody.querySelectorAll('[data-src]').forEach(function(img) { img.addEventListener('click', function() { openLightbox(img.getAttribute('data-src')); }); });
+          detailModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        }
+        function closeDetailModal() { detailModal.classList.remove('open'); document.body.style.overflow = ''; }
+        detailClose.addEventListener('click', closeDetailModal);
+        detailModal.addEventListener('click', function(e) { if (e.target === detailModal) closeDetailModal(); });
+
+        /* ── LIGHTBOX ── */
+        function openLightbox(src) { lightboxImg.src = src; lightbox.classList.add('open'); document.body.style.overflow = 'hidden'; }
+        function closeLightbox() { lightbox.classList.remove('open'); lightboxImg.src = ''; document.body.style.overflow = ''; }
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', function(e) { if (e.target === lightbox) closeLightbox(); });
+
+        /* ── TOAST ── */
+        var _toastTimer;
+        function showToast(msg) {
+          toastText.textContent = msg;
+          toastEl.classList.add('visible');
+          clearTimeout(_toastTimer);
+          _toastTimer = setTimeout(function() { toastEl.classList.remove('visible'); }, 3000);
+        }
+
+        /* ── AUTO-REFRESH every 30 seconds ── */
+        setInterval(function() {
+          if (dashboard.style.display !== 'none') {
+            if (currentPage === 'deposits')           { loadDeposits(); updateStats(); renderTable(); }
+            else if (currentPage === 'checkDeposits') { loadAndRenderCheckDeposits(); }
+            else if (currentPage === 'transfers')     { loadAndRenderTransfers(); }
+            else                                      { renderUsersPage(); }
+            updateCheckDepBadge(loadCheckDeposits());
+            updateTransferBadge(loadTransferRequests());
+          }
+        }, 30000);
+
+        /* Update badges immediately on load */
+        updateCheckDepBadge(loadCheckDeposits());
+        updateTransferBadge(loadTransferRequests());
+
+      })();
+    </script>
+  </body>
+</html>

